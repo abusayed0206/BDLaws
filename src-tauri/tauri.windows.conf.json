@@ -1,9 +1,9 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "MyApp",
-  "identifier": "com.example.myapp",
+  "productName": "BDLaws",
+  "identifier": "abusayed.dev.BDLaws",
   "bundle": {
-    "publisher": "CN=YourName",
+    "publisher": "CN=8EA73F0A-0DC1-449F-A896-493A34649C49",
     "windows": {
       "certificateThumbprint": null,
       "digestAlgorithm": "sha256",

@@ -27,52 +27,20 @@
  *  You can verify with:  npm run build && ls dist/assets/*.ttf
  * ────────────────────────────────────────────────────────────────── */
 
-/* Example — uncomment the blocks you need. */
-
-/* @font-face {
-  font-family: "Bornomala";
-  src: url("./assets/fonts/Bornomala-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-} */
-
-/* @font-face {
-  font-family: "Bornopata";
-  src: url("./assets/fonts/Bornopata-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-} */
-
-/* @font-face {
-  font-family: "Ekush";
-  src: url("./assets/fonts/Ekush-Regular.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-} */
-
-/* @font-face {
+@font-face {
   font-family: "Kalpurush";
   src: url("./assets/fonts/kalpurush.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-} */
+}
 
-/* @font-face {
-  font-family: "Bangla";
-  src: url("./assets/fonts/Bangla.ttf") format("truetype");
+@font-face {
+  font-family: "Bornomala";
+  src: url("./assets/fonts/Bornomala-Regular.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-} */
+}
 
-/* @font-face {
-  font-family: "BCC Purno Black Color";
-  src: url("./assets/fonts/BCC Purno Black Color.ttf") format("truetype");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-} */
+
