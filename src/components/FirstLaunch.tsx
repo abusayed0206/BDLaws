@@ -119,10 +119,10 @@ export default function FirstLaunch({ onComplete }: Props) {
       `}</style>
 
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8">
+        <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8">
           {/* ── Logo icon ──────────────────────────────────────── */}
           <div className="flex justify-center mb-6">
-            <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-2xl flex items-center justify-center shadow-lg">
+            <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center shadow-lg">
               <svg
                 className="w-8 h-8 text-white"
                 fill="none"
@@ -152,7 +152,7 @@ export default function FirstLaunch({ onComplete }: Props) {
           {state === "idle" && (
             <button
               onClick={startDownload}
-              className="w-full py-3 px-6 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-medium rounded-xl shadow-md hover:from-blue-700 hover:to-blue-800 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 cursor-pointer"
+              className="w-full py-3 px-6 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-medium rounded-lg shadow-md hover:from-blue-700 hover:to-blue-800 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 cursor-pointer"
             >
               Start Download
             </button>
@@ -185,7 +185,7 @@ export default function FirstLaunch({ onComplete }: Props) {
           {/* ── Error state ────────────────────────────────────── */}
           {state === "error" && (
             <div className="space-y-4">
-              <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
                 <div className="flex items-start gap-3">
                   {/* Error icon */}
                   <svg
@@ -213,7 +213,7 @@ export default function FirstLaunch({ onComplete }: Props) {
               </div>
               <button
                 onClick={startDownload}
-                className="w-full py-3 px-6 bg-gradient-to-r from-red-500 to-red-600 text-white font-medium rounded-xl shadow-md hover:from-red-600 hover:to-red-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 cursor-pointer"
+                className="w-full py-3 px-6 bg-gradient-to-r from-red-500 to-red-600 text-white font-medium rounded-lg shadow-md hover:from-red-600 hover:to-red-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 cursor-pointer"
               >
                 Retry
               </button>
@@ -246,7 +246,7 @@ export default function FirstLaunch({ onComplete }: Props) {
               </p>
               <button
                 onClick={() => onComplete?.()}
-                className="w-full py-3 px-6 bg-gradient-to-r from-green-500 to-green-600 text-white font-medium rounded-xl shadow-md hover:from-green-600 hover:to-green-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 cursor-pointer"
+                className="w-full py-3 px-6 bg-gradient-to-r from-green-500 to-green-600 text-white font-medium rounded-lg shadow-md hover:from-green-600 hover:to-green-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 cursor-pointer"
               >
                 Continue
               </button>

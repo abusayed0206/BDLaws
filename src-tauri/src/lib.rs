@@ -19,6 +19,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             greet,
             download::download_laws,
+            download::export_database,
             queries::check_db_ready,
             queries::list_volumes,
             queries::list_acts,

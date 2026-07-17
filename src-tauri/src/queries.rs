@@ -36,6 +36,8 @@ pub struct ActRow {
     pub title: String,
     pub year: Option<i32>,
     pub language: Option<String>,
+    pub status: Option<String>,
+    pub date_of_publication: Option<String>,
 }
 
 #[derive(Clone, Serialize)]
@@ -55,6 +57,11 @@ pub struct ActDetail {
     pub year: Option<i32>,
     pub language: Option<String>,
     pub source_url: Option<String>,
+    pub status: Option<String>,
+    pub date_of_publication: Option<String>,
+    pub act_number: Option<String>,
+    pub volume_id: Option<i32>,
+    pub volume_title: Option<String>,
     pub raw_text: Option<String>,
     pub sections: Vec<SectionRow>,
 }
@@ -105,7 +112,7 @@ pub fn list_volumes(app: AppHandle) -> Result<Vec<VolumeRow>, String> {
     let conn = open_db(&app)?;
 
     let mut stmt = conn
-        .prepare("SELECT id, number, title FROM volumes ORDER BY number")
+        .prepare("SELECT id, number, title FROM volumes ORDER BY number DESC")
         .map_err(|e| format!("Failed to prepare statement: {}", e))?;
 
     let rows = stmt
@@ -133,7 +140,7 @@ pub fn list_acts(app: AppHandle, volume_id: i32) -> Result<Vec<ActRow>, String> 
 
     let mut stmt = conn
         .prepare(
-            "SELECT id, slug, title, year, language FROM acts WHERE volume_id = ?1 ORDER BY year, slug",
+            "SELECT id, slug, title, year, language, status, date_of_publication FROM acts WHERE volume_id = ?1 ORDER BY year, slug",
         )
         .map_err(|e| format!("Failed to prepare statement: {}", e))?;
 
@@ -145,6 +152,8 @@ pub fn list_acts(app: AppHandle, volume_id: i32) -> Result<Vec<ActRow>, String> 
                 title: row.get(2)?,
                 year: row.get(3)?,
                 language: row.get(4)?,
+                status: row.get(5)?,
+                date_of_publication: row.get(6)?,
             })
         })
         .map_err(|e| format!("Failed to query acts: {}", e))?;
@@ -165,7 +174,10 @@ pub fn get_act(app: AppHandle, act_id: i32) -> Result<ActDetail, String> {
     // Query the act row
     let act = conn
         .query_row(
-            "SELECT id, slug, title, year, language, raw_text FROM acts WHERE id = ?1",
+            "SELECT a.id, a.slug, a.title, a.year, a.language, a.raw_text, a.status, a.date_of_publication, a.act_number, v.id as volume_id, v.title as volume_title 
+             FROM acts a 
+             LEFT JOIN volumes v ON a.volume_id = v.id 
+             WHERE a.id = ?1",
             params![act_id],
             |row| {
                 Ok(ActDetail {
@@ -176,6 +188,11 @@ pub fn get_act(app: AppHandle, act_id: i32) -> Result<ActDetail, String> {
                     language: row.get(4)?,
                     source_url: None,  // not in pre-built DB schema
                     raw_text: row.get(5)?,
+                    status: row.get(6)?,
+                    date_of_publication: row.get(7)?,
+                    act_number: row.get(8)?,
+                    volume_id: row.get(9)?,
+                    volume_title: row.get(10)?,
                     sections: Vec::new(), // filled below
                 })
             },
@@ -288,7 +305,7 @@ pub fn list_all_acts(app: AppHandle, page: i32, per_page: i32) -> Result<Paginat
 
     let mut stmt = conn
         .prepare(
-            "SELECT id, slug, title, year, language FROM acts ORDER BY year DESC, slug LIMIT ?1 OFFSET ?2",
+            "SELECT id, slug, title, year, language, status, date_of_publication FROM acts ORDER BY year DESC, slug LIMIT ?1 OFFSET ?2",
         )
         .map_err(|e| format!("Failed to prepare statement: {}", e))?;
 
@@ -300,6 +317,8 @@ pub fn list_all_acts(app: AppHandle, page: i32, per_page: i32) -> Result<Paginat
                 title: row.get(2)?,
                 year: row.get(3)?,
                 language: row.get(4)?,
+                status: row.get(5)?,
+                date_of_publication: row.get(6)?,
             })
         })
         .map_err(|e| format!("Failed to query acts: {}", e))?;
@@ -333,7 +352,7 @@ pub fn list_acts_by_volume(
 
     let mut stmt = conn
         .prepare(
-            "SELECT id, slug, title, year, language FROM acts WHERE volume_id = ?1 ORDER BY year DESC, slug LIMIT ?2 OFFSET ?3",
+            "SELECT id, slug, title, year, language, status, date_of_publication FROM acts WHERE volume_id = ?1 ORDER BY year DESC, slug LIMIT ?2 OFFSET ?3",
         )
         .map_err(|e| format!("Failed to prepare statement: {}", e))?;
 
@@ -345,6 +364,8 @@ pub fn list_acts_by_volume(
                 title: row.get(2)?,
                 year: row.get(3)?,
                 language: row.get(4)?,
+                status: row.get(5)?,
+                date_of_publication: row.get(6)?,
             })
         })
         .map_err(|e| format!("Failed to query acts: {}", e))?;
@@ -378,7 +399,7 @@ pub fn list_acts_by_year(
 
     let mut stmt = conn
         .prepare(
-            "SELECT id, slug, title, year, language FROM acts WHERE year = ?1 ORDER BY slug LIMIT ?2 OFFSET ?3",
+            "SELECT id, slug, title, year, language, status, date_of_publication FROM acts WHERE year = ?1 ORDER BY slug LIMIT ?2 OFFSET ?3",
         )
         .map_err(|e| format!("Failed to prepare statement: {}", e))?;
 
@@ -390,6 +411,8 @@ pub fn list_acts_by_year(
                 title: row.get(2)?,
                 year: row.get(3)?,
                 language: row.get(4)?,
+                status: row.get(5)?,
+                date_of_publication: row.get(6)?,
             })
         })
         .map_err(|e| format!("Failed to query acts: {}", e))?;

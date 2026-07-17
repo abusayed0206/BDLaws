@@ -39,7 +39,7 @@ export default function VolumeGrid({ onVolumeClick }: VolumeGridProps) {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
+      <div className="rounded-lg border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
         <p className="font-medium">Failed to load volumes</p>
         <p className="mt-1 text-sm opacity-90">{error}</p>
       </div>
@@ -48,7 +48,7 @@ export default function VolumeGrid({ onVolumeClick }: VolumeGridProps) {
 
   if (!volumes || volumes.length === 0) {
     return (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-10 text-center">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-10 text-center">
         <p className="text-[var(--text-secondary)]">No volumes found.</p>
       </div>
     );
@@ -60,9 +60,9 @@ export default function VolumeGrid({ onVolumeClick }: VolumeGridProps) {
         <button
           key={volume.id}
           onClick={() => onVolumeClick(volume)}
-          className="group relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-5 text-left shadow-sm transition-all duration-150 hover:border-[var(--brand-green)]/40 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
+          className="group relative overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-5 text-left shadow-sm transition-all duration-150 hover:border-[var(--brand-green)]/40 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
         >
-          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--brand-green-light)] text-[var(--brand-green)] transition-colors group-hover:bg-[var(--brand-green)] group-hover:text-white">
+          <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--brand-green-light)] text-[var(--text-on-green-light)] transition-colors group-hover:bg-[var(--brand-green)] group-hover:text-white">
             <span className="text-sm font-bold">{toRoman(volume.number)}</span>
           </div>
           <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-tertiary)]">
@@ -83,7 +83,7 @@ function VolumeGridSkeleton() {
       {Array.from({ length: 6 }).map((_, i) => (
         <div
           key={i}
-          className="h-36 animate-pulse rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-5"
+          className="h-36 animate-pulse rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-5"
         >
           <div className="h-10 w-10 rounded-lg bg-[var(--border)]" />
           <div className="mt-3 h-3 w-16 rounded bg-[var(--border)]" />

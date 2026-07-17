@@ -10,6 +10,16 @@ function App() {
     invoke<boolean>("check_db_ready")
       .then(setDbReady)
       .catch(() => setDbReady(false));
+      
+    const savedFont = localStorage.getItem("fontPreference") || "Kalpurush";
+    document.documentElement.style.setProperty("--font-main", `"${savedFont}"`);
+    
+    const savedTheme = localStorage.getItem("themePreference") || "light";
+    if (savedTheme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
   }, []);
 
   // Loading state while checking DB

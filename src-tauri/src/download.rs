@@ -206,3 +206,31 @@ pub async fn download_laws(app: AppHandle) -> Result<String, String> {
 
     Ok("Database downloaded and installed successfully.".to_string())
 }
+
+#[tauri::command]
+pub async fn export_database(app: tauri::AppHandle) -> Result<String, String> {
+    use std::path::PathBuf;
+
+    let app_data_dir: PathBuf = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| format!("Failed to resolve app data directory: {}", e))?;
+
+    let live_db_path = app_data_dir.join("laws.sqlite");
+
+    if !live_db_path.exists() {
+        return Err("Database does not exist yet. Please wait for initial download.".to_string());
+    }
+
+    let download_dir = app
+        .path()
+        .download_dir()
+        .map_err(|e| format!("Failed to resolve downloads directory: {}", e))?;
+
+    let dest_path = download_dir.join("BDLaws_Export.sqlite");
+
+    std::fs::copy(&live_db_path, &dest_path)
+        .map_err(|e| format!("Failed to copy database: {}", e))?;
+
+    Ok(format!("Database exported successfully to {:?}", dest_path))
+}

@@ -11,14 +11,7 @@ export default function Settings() {
   const [totalBytes, setTotalBytes] = useState<number | null>(null);
   const [actsParsed, setActsParsed] = useState(0);
   const [totalActs, setTotalActs] = useState(0);
-  const [apiKeys, setApiKeys] = useState<Record<string, string>>({});
-  const [keyInputs, setKeyInputs] = useState<Record<string, string>>({});
-  const [showKeys, setShowKeys] = useState<Record<string, boolean>>({});
-  const providers = [
-    { key: "openai", label: "OpenAI", model: "GPT-4o Mini" },
-    { key: "anthropic", label: "Anthropic", model: "Claude 3 Haiku" },
-    { key: "google", label: "Google", model: "Gemini 1.5 Flash" },
-  ];
+  const [fontPref, setFontPref] = useState(() => localStorage.getItem("fontPreference") || "Kalpurush");
 
   useEffect(() => {
     return () => {
@@ -26,14 +19,7 @@ export default function Settings() {
     };
   }, []);
 
-  useEffect(() => {
-    providers.forEach(async (p) => {
-      const exists = await invoke<boolean>("has_api_key", { provider: p.key });
-      if (exists) {
-        setApiKeys((prev) => ({ ...prev, [p.key]: "••••••••" }));
-      }
-    });
-  }, []);
+
 
   async function handleUpdate() {
     setLoading(true);
@@ -90,6 +76,15 @@ export default function Settings() {
     return (bytes / (1024 * 1024)).toFixed(1);
   }
 
+  async function handleExportDb() {
+    try {
+      const result = await invoke<string>("export_database");
+      alert(result);
+    } catch (err) {
+      alert("Failed to export database: " + err);
+    }
+  }
+
   return (
     <div className="min-h-full p-6 lg:p-10">
       <div className="mx-auto max-w-2xl space-y-6">
@@ -102,114 +97,42 @@ export default function Settings() {
           </p>
         </div>
 
-        {/* API Keys Section */}
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
+        {/* Appearance Section */}
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-2">
-            API Keys
+            Appearance
           </h2>
           <p className="text-sm text-[var(--text-secondary)] mb-4">
-            Your API keys are stored securely in your operating system&rsquo;s
-            keychain and are never sent anywhere except the chosen AI provider.
+            Customize the font used for displaying laws.
           </p>
 
           <div className="space-y-4">
-            {providers.map((p) => (
-              <div
-                key={p.key}
-                className="rounded-xl border border-[var(--border)] p-4"
+            <div>
+              <label htmlFor="font-select" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
+                App Font
+              </label>
+              <select
+                id="font-select"
+                value={fontPref}
+                onChange={(e) => {
+                  const newFont = e.target.value;
+                  setFontPref(newFont);
+                  localStorage.setItem("fontPreference", newFont);
+                  document.documentElement.style.setProperty("--font-main", `"${newFont}"`);
+                }}
+                className="w-full max-w-xs rounded-lg border border-[var(--border)] bg-[var(--bg-page)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
               >
-                <div className="flex items-center justify-between mb-2">
-                  <div>
-                    <p className="font-medium text-[var(--text-primary)] text-sm">
-                      {p.label}
-                    </p>
-                    <p className="text-xs text-[var(--text-tertiary)]">
-                      {p.model}
-                    </p>
-                  </div>
-                  {apiKeys[p.key] && (
-                    <button
-                      onClick={async () => {
-                        await invoke("delete_api_key", { provider: p.key });
-                        setApiKeys((prev) => {
-                          const next = { ...prev };
-                          delete next[p.key];
-                          return next;
-                        });
-                        setKeyInputs((prev) => {
-                          const next = { ...prev };
-                          delete next[p.key];
-                          return next;
-                        });
-                      }}
-                      className="text-xs font-medium text-[var(--brand-red)] transition-colors hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-red)] rounded"
-                    >
-                      Remove
-                    </button>
-                  )}
-                </div>
-
-                {apiKeys[p.key] ? (
-                  <p className="text-sm text-[var(--text-secondary)]">
-                    Key saved &bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;
-                  </p>
-                ) : (
-                  <div className="flex gap-2">
-                    <input
-                      type={showKeys[p.key] ? "text" : "password"}
-                      value={keyInputs[p.key] || ""}
-                      onChange={(e) =>
-                        setKeyInputs((prev) => ({
-                          ...prev,
-                          [p.key]: e.target.value,
-                        }))
-                      }
-                      placeholder="Paste API key..."
-                      className="flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg-page)] px-3 py-1.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
-                    />
-                    <button
-                      onClick={() =>
-                        setShowKeys((prev) => ({
-                          ...prev,
-                          [p.key]: !prev[p.key],
-                        }))
-                      }
-                      className="rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:bg-[var(--brand-green-light)] hover:text-[var(--brand-green)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
-                    >
-                      {showKeys[p.key] ? "Hide" : "Show"}
-                    </button>
-                    <button
-                      onClick={async () => {
-                        const key = keyInputs[p.key];
-                        if (!key?.trim()) return;
-                        await invoke("save_api_key", {
-                          provider: p.key,
-                          apiKey: key.trim(),
-                        });
-                        setApiKeys((prev) => ({
-                          ...prev,
-                          [p.key]: "••••••••",
-                        }));
-                        setKeyInputs((prev) => {
-                          const next = { ...prev };
-                          delete next[p.key];
-                          return next;
-                        });
-                      }}
-                      disabled={!keyInputs[p.key]?.trim()}
-                      className="rounded-lg bg-[var(--brand-green)] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[var(--brand-green-dark)] disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
-                    >
-                      Save
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
+                <option value="Kalpurush">Kalpurush (Default)</option>
+                <option value="Bornomala">Bornomala</option>
+              </select>
+            </div>
           </div>
         </div>
 
+
+
         {/* Update section */}
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-4">
             Database Update
           </h2>
@@ -226,7 +149,7 @@ export default function Settings() {
                   : updateState.status === "updated"
                     ? "border-green-200 bg-green-50 text-green-700"
                     : updateState.status === "up_to_date"
-                      ? "border-[var(--brand-green)]/20 bg-[var(--brand-green-light)] text-[var(--brand-green)]"
+                      ? "border-[var(--brand-green)]/20 bg-[var(--brand-green-light)] text-[var(--text-on-green-light)]"
                       : "border-[var(--border)] bg-[var(--bg-page)] text-[var(--text-secondary)]"
               }`}
             >
@@ -282,35 +205,21 @@ export default function Settings() {
         </div>
 
         {/* Database info */}
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-2">
             Database Status
           </h2>
-          <p className="text-sm text-[var(--text-secondary)]">
+          <p className="text-sm text-[var(--text-secondary)] mb-4">
             The app checks for database updates automatically every 2 weeks.
             You&rsquo;ll see a notification when a newer version is available.
-            You can also manually check above.
+            You can also manually export your active SQLite database below.
           </p>
-        </div>
-
-        {/* About section */}
-        <div className="rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-2">
-            About
-          </h2>
-          <p className="text-sm text-[var(--text-secondary)]">
-            BDLaws v0.1.0 — Offline-first Bangladeshi law reference app. Laws
-            sourced from{" "}
-            <a
-              href="https://laws.sayed.app"
-              className="font-medium text-[var(--brand-green)] hover:underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              laws.sayed.app
-            </a>
-            .
-          </p>
+          <button
+            onClick={handleExportDb}
+            className="rounded-lg border border-[var(--border)] bg-[var(--bg-page)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--brand-green-light)] hover:text-[var(--text-on-green-light)] hover:border-[var(--brand-green)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
+          >
+            Export SQLite Database
+          </button>
         </div>
       </div>
     </div>

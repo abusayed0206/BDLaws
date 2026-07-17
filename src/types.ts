@@ -10,6 +10,8 @@ export interface Act {
   title: string;
   year: number | null;
   language: string | null;
+  status?: string;
+  date_of_publication?: string;
 }
 
 export interface PaginatedActs {
@@ -31,6 +33,11 @@ export interface ActDetail {
   title: string;
   year: number | null;
   language: string | null;
+  status?: string;
+  date_of_publication?: string;
+  act_number?: string;
+  volume_id?: number;
+  volume_title?: string;
   source_url: string | null;
   raw_text: string | null;
   sections: Section[];

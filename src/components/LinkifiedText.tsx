@@ -1,71 +1,78 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 
 interface LinkifiedTextProps {
   text: string;
   onActClick: (actId: number) => void;
 }
 
-interface TextSegment {
-  type: "text" | "link";
-  content: string;
-  actId?: number;
-}
-
 const LINK_REGEX = /\[([^\]]+)\]\(\/laws\/act-(\d+)(?:\s+"[^"]*")?\)/g;
+const BOLD_REGEX = /\*\*([^*]+)\*\*/g;
 
 export default function LinkifiedText({ text, onActClick }: LinkifiedTextProps) {
-  const segments = useMemo<TextSegment[]>(() => {
-    const result: TextSegment[] = [];
-    let lastIndex = 0;
-    let match: RegExpExecArray | null;
+  const containerRef = useRef<HTMLDivElement>(null);
 
-    // Reset regex state
-    LINK_REGEX.lastIndex = 0;
-
-    while ((match = LINK_REGEX.exec(text)) !== null) {
-      // Push text before this link
-      if (match.index > lastIndex) {
-        result.push({ type: "text", content: text.slice(lastIndex, match.index) });
-      }
-      // Push the link
-      result.push({
-        type: "link",
-        content: match[1], // link text
-        actId: parseInt(match[2], 10), // act number
-      });
-      lastIndex = LINK_REGEX.lastIndex;
-    }
-
-    // Push remaining text
-    if (lastIndex < text.length) {
-      result.push({ type: "text", content: text.slice(lastIndex) });
-    }
-
-    return result;
+  const htmlContent = useMemo(() => {
+    let processed = text.replace(LINK_REGEX, (_match, title, id) => {
+      return `<a href="#" class="internal-act-link text-[var(--brand-green)] underline decoration-[var(--brand-green)]/30 hover:decoration-[var(--brand-green)] transition-colors cursor-pointer font-medium" data-act-id="${id}">${title}</a>`;
+    });
+    
+    // Wrap footnote definitions so they can be individually highlighted
+    const FOOTNOTE_DEF_REGEX = /(<a id="fn-\d+"><\/a>[\s\S]*?)(?=<a id="fn-\d+"><\/a>|<Note>|$)/g;
+    processed = processed.replace(FOOTNOTE_DEF_REGEX, '<div class="footnote-definition transition-all duration-700 rounded-lg p-3 -mx-3 mb-2">$1</div>');
+    
+    // Support basic markdown bolding
+    processed = processed.replace(BOLD_REGEX, '<strong>$1</strong>');
+    
+    return processed;
   }, [text]);
 
-  if (segments.length === 0) {
-    return <>{text}</>;
-  }
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
 
-  return (
-    <>
-      {segments.map((seg, i) =>
-        seg.type === "link" ? (
-          <button
-            key={i}
-            onClick={(e) => {
-              e.preventDefault();
-              if (seg.actId != null) onActClick(seg.actId);
-            }}
-            className="text-[var(--brand-green)] underline decoration-[var(--brand-green)]/30 hover:decoration-[var(--brand-green)] transition-colors cursor-pointer font-medium"
-          >
-            {seg.content}
-          </button>
-        ) : (
-          <span key={i}>{seg.content}</span>
-        ),
-      )}
-    </>
-  );
+    const handleClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement;
+
+      // Handle internal act links
+      const actLink = target.closest(".internal-act-link");
+      if (actLink) {
+        e.preventDefault();
+        const actId = actLink.getAttribute("data-act-id");
+        if (actId) onActClick(parseInt(actId, 10));
+        return;
+      }
+
+      // Handle footnote links (e.g. href="#fn-1")
+      const anchor = target.closest("a");
+      if (anchor && anchor.hash && anchor.hash.startsWith("#fn")) {
+        e.preventDefault();
+        const fnId = anchor.hash.substring(1); // remove '#'
+        const fnElement = document.getElementById(fnId);
+        
+        if (fnElement) {
+          const footnoteWrapper = fnElement.closest('.footnote-definition') as HTMLElement;
+          const targetElement = footnoteWrapper || fnElement.parentElement || fnElement;
+
+          // Smooth scroll to the footnote definition
+          targetElement.scrollIntoView({ behavior: "smooth", block: "center" });
+          
+          // Apply a vivid, distinct highlight effect
+          targetElement.style.transition = "all 0.3s ease";
+          targetElement.style.backgroundColor = "var(--brand-green-light)";
+          targetElement.style.boxShadow = "0 0 0 2px var(--brand-green), 0 4px 6px -1px rgba(0, 0, 0, 0.1)";
+          
+          setTimeout(() => {
+            targetElement.style.transition = "all 2s ease";
+            targetElement.style.backgroundColor = "transparent";
+            targetElement.style.boxShadow = "none";
+          }, 2500);
+        }
+      }
+    };
+
+    container.addEventListener("click", handleClick);
+    return () => container.removeEventListener("click", handleClick);
+  }, [onActClick]);
+
+  return <div ref={containerRef} className="parsed-html-content" dangerouslySetInnerHTML={{ __html: htmlContent }} />;
 }

@@ -41,7 +41,7 @@ export default function Toast({ toast, onDismiss }: ToastProps) {
       }`}
     >
       <div
-        className={`${bgColor} text-white rounded-xl shadow-lg p-4 flex items-start gap-3`}
+        className={`${bgColor} text-white rounded-lg shadow-lg p-4 flex items-start gap-3`}
       >
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-sm">{toast.title}</p>

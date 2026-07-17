@@ -3,12 +3,13 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { ActDetail as ActDetailType } from "../types";
 import ActDetail from "./ActDetail";
+import About from "./About";
 import Home from "./Home";
 import Settings from "./Settings";
 import Sidebar from "./Sidebar";
 import Toast from "./Toast";
 
-type Page = "home" | "settings" | "act";
+type Page = "home" | "settings" | "about" | "act";
 
 export default function MainApp() {
   const [page, setPage] = useState<Page>("home");
@@ -17,6 +18,11 @@ export default function MainApp() {
   const [act, setAct] = useState<ActDetailType | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [navAction, setNavAction] = useState<{ type: string; timestamp: number; payload?: any } | null>(null);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
+  const [theme, setTheme] = useState<"light" | "dark">(
+    () => (localStorage.getItem("themePreference") as "light" | "dark") || "light"
+  );
   const [toast, setToast] = useState<{
     title: string;
     message: string;
@@ -63,10 +69,31 @@ export default function MainApp() {
     setPage("act");
   }
 
-  function handleNavigate(target: "home" | "settings") {
+  function handleNavigateEvent(action: "goto_year" | "goto_volume", payload: any) {
+    setNavAction({ type: action, timestamp: Date.now(), payload });
+    setPage("home");
+    setActId(null);
+    setAct(null);
+  }
+
+  function handleNavigate(target: "home" | "settings" | "about") {
+    if (target === "home") {
+      setNavAction({ type: "reset", timestamp: Date.now() });
+    }
     setPage(target);
     setActId(null);
     setAct(null);
+  }
+
+  function toggleTheme() {
+    const newTheme = theme === "light" ? "dark" : "light";
+    setTheme(newTheme);
+    localStorage.setItem("themePreference", newTheme);
+    if (newTheme === "dark") {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
   }
 
   return (
@@ -74,18 +101,26 @@ export default function MainApp() {
       <Toast toast={toast} onDismiss={() => setToast(null)} />
       <div className="flex min-h-full">
         <Sidebar
-        activePage={page === "settings" ? "settings" : "home"}
-        onNavigate={handleNavigate}
-      />
+          activePage={page === "settings" ? "settings" : page === "about" ? "about" : "home"}
+          onNavigate={handleNavigate}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
 
-      <main className="ml-[var(--sidebar-width)] flex-1">
-        {page === "home" && <Home onSelectAct={handleSelectAct} />}
+        <main className="flex-1 relative min-w-0">
+
+          <div className={page === "home" ? "block" : "hidden"}>
+          <Home onSelectAct={handleSelectAct} navAction={navAction} />
+        </div>
         {page === "settings" && <Settings />}
+        {page === "about" && <About />}
         {page === "act" && (
           <div className="min-h-full p-6 lg:p-10">
             {loading && <ActDetailSkeleton />}
             {!loading && error && (
-              <div className="rounded-xl border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
+              <div className="rounded-lg border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
                 <p className="font-medium">Failed to load act</p>
                 <p className="mt-1 text-sm opacity-90">{error}</p>
                 <button
@@ -100,8 +135,16 @@ export default function MainApp() {
               <ActDetail
                 act={act}
                 volumeTitle={volumeTitle}
-                onBack={() => handleNavigate("home")}
+                onBack={(action = "reset") => {
+                  if (action === "reset") {
+                    setNavAction({ type: "reset", timestamp: Date.now() });
+                  }
+                  setPage("home");
+                  setActId(null);
+                  setAct(null);
+                }}
                 onNavigateAct={(id) => handleSelectAct(id)}
+                onNavigateEvent={handleNavigateEvent}
               />
             )}
           </div>

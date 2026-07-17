@@ -38,7 +38,7 @@ export default function YearGrid({ onYearClick }: YearGridProps) {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
+      <div className="rounded-lg border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
         <p className="font-medium">Failed to load years</p>
         <p className="mt-1 text-sm opacity-90">{error}</p>
       </div>
@@ -47,7 +47,7 @@ export default function YearGrid({ onYearClick }: YearGridProps) {
 
   if (!years || years.length === 0) {
     return (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-10 text-center">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-10 text-center">
         <p className="text-[var(--text-secondary)]">No years found.</p>
       </div>
     );
@@ -59,7 +59,7 @@ export default function YearGrid({ onYearClick }: YearGridProps) {
         <button
           key={year}
           onClick={() => onYearClick(year)}
-          className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] py-4 text-center text-sm font-semibold text-[var(--text-primary)] shadow-sm transition-all duration-150 hover:border-[var(--brand-green)]/40 hover:bg-[var(--brand-green-light)] hover:text-[var(--brand-green)] hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
+          className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] py-4 text-center text-sm font-semibold text-[var(--text-primary)] shadow-sm transition-all duration-150 hover:border-[var(--brand-green)]/40 hover:bg-[var(--brand-green-light)] hover:text-[var(--text-on-green-light)] hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
         >
           {year}
         </button>
@@ -74,7 +74,7 @@ function YearGridSkeleton() {
       {Array.from({ length: 12 }).map((_, i) => (
         <div
           key={i}
-          className="h-14 animate-pulse rounded-xl border border-[var(--border)] bg-[var(--bg-surface)]"
+          className="h-14 animate-pulse rounded-lg border border-[var(--border)] bg-[var(--bg-surface)]"
         />
       ))}
     </div>

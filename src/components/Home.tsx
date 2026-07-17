@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { HomeTab, PaginatedActs, SearchResult, Volume } from "../types";
 import ActList from "./ActList";
@@ -7,6 +7,7 @@ import YearGrid from "./YearGrid";
 
 interface HomeProps {
   onSelectAct: (id: number, context?: { volumeTitle?: string }) => void;
+  navAction?: { type: string; timestamp: number; payload?: any } | null;
 }
 
 const TABS: { key: HomeTab; label: string }[] = [
@@ -15,7 +16,7 @@ const TABS: { key: HomeTab; label: string }[] = [
   { key: "year", label: "Year" },
 ];
 
-export default function Home({ onSelectAct }: HomeProps) {
+export default function Home({ onSelectAct, navAction }: HomeProps) {
   const [activeTab, setActiveTab] = useState<HomeTab>("chronological");
   const [subView, setSubView] = useState<"tabs" | "volume" | "year" | "search">(
     "tabs",
@@ -30,6 +31,22 @@ export default function Home({ onSelectAct }: HomeProps) {
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (navAction?.type === "reset") {
+      setSubView("tabs");
+      setSelectedVolume(null);
+      setSelectedYear(null);
+    } else if (navAction?.type === "goto_year") {
+      setActiveTab("year");
+      setSubView("year");
+      setSelectedYear(navAction.payload);
+    } else if (navAction?.type === "goto_volume") {
+      setActiveTab("volume");
+      setSubView("volume");
+      setSelectedVolume(navAction.payload); // Needs { id, number: 0, title }
+    }
+  }, [navAction]);
 
   const chronologicalFetcher = useCallback(
     (page: number, perPage: number) =>
@@ -119,7 +136,7 @@ export default function Home({ onSelectAct }: HomeProps) {
             Search across the full offline database of acts and sections.
           </p>
 
-          <div className="mx-auto mt-6 flex max-w-2xl items-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--bg-surface)] p-2 shadow-sm transition-shadow focus-within:shadow-md focus-within:ring-1 focus-within:ring-[var(--brand-green)]">
+          <div className="mx-auto mt-6 flex max-w-2xl items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-2 shadow-sm transition-shadow focus-within:shadow-md focus-within:ring-1 focus-within:ring-[var(--brand-green)]">
             <div className="pl-3 text-[var(--text-tertiary)]">
               <svg
                 className="h-6 w-6"
@@ -147,7 +164,7 @@ export default function Home({ onSelectAct }: HomeProps) {
             <button
               onClick={handleSearch}
               disabled={searchLoading}
-              className="rounded-xl bg-[var(--brand-green)] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-green-dark)] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)] focus-visible:ring-offset-2"
+              className="rounded-lg bg-[var(--brand-green)] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-green-dark)] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)] focus-visible:ring-offset-2"
             >
               {searchLoading ? "Searching…" : "Search"}
             </button>
@@ -190,7 +207,7 @@ export default function Home({ onSelectAct }: HomeProps) {
         {subView !== "search" && (
           <div className="animate-in fade-in duration-200">
             <div className="mb-6 border-b border-[var(--border)]">
-              <div className="flex gap-6">
+              <div className="flex justify-center gap-6">
                 {TABS.map((tab) => (
                   <button
                     key={tab.key}
@@ -327,7 +344,7 @@ function SearchResults({
 
   if (error) {
     return (
-      <div className="rounded-xl border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
+      <div className="rounded-lg border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
         <p className="font-medium">Search failed</p>
         <p className="mt-1 text-sm opacity-90">{error}</p>
       </div>
@@ -336,7 +353,7 @@ function SearchResults({
 
   if (!results || results.length === 0) {
     return (
-      <div className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-10 text-center">
+      <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-10 text-center">
         <p className="font-medium text-[var(--text-primary)]">
           No results for &ldquo;{query}&rdquo;
         </p>
@@ -357,7 +374,7 @@ function SearchResults({
         <button
           key={`${result.act_id}-${result.section_id ?? 0}-${index}`}
           onClick={() => onActClick(result.act_id)}
-          className="w-full rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-4 text-left shadow-sm transition-all duration-150 hover:border-[var(--brand-green)]/40 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
+          className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-4 text-left shadow-sm transition-all duration-150 hover:border-[var(--brand-green)]/40 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
         >
           <p className="font-semibold text-[var(--text-primary)]">
             {result.act_title}
@@ -383,7 +400,7 @@ function SearchSkeleton() {
       {Array.from({ length: 5 }).map((_, i) => (
         <div
           key={i}
-          className="rounded-xl border border-[var(--border)] bg-[var(--bg-surface)] p-4"
+          className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-4"
         >
           <div className="h-5 w-2/3 rounded bg-[var(--border)]" />
           <div className="mt-2 h-4 w-1/3 rounded bg-[var(--border)]" />
