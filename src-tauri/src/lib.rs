@@ -17,14 +17,12 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
+            use tauri::Manager;
             if let Some(window) = app.get_webview_window("main") {
-                // Explicitly set the window icon at runtime so the taskbar
-                // and Task Manager always show the correct icon even when
-                // the binary has not been fully rebuilt yet.
-                let icon = tauri::image::Image::from_bytes(
-                    include_bytes!("../icons/icon.png")
-                ).expect("Failed to load icon");
-                let _ = window.set_icon(icon);
+                // Use the icon already embedded by tauri.conf.json at build time.
+                if let Some(icon) = app.default_window_icon() {
+                    let _ = window.set_icon(icon.clone());
+                }
             }
             Ok(())
         })
