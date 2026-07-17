@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { Act, PaginatedActs } from "../types";
+import { useLanguage } from "../i18n/LanguageContext";
 
 interface ActListProps {
   fetcher: (page: number, perPage: number) => Promise<PaginatedActs>;
@@ -15,9 +16,10 @@ export default function ActList({
   fetcher,
   filterKey,
   onActClick,
-  emptyTitle = "No laws found",
-  emptySubtitle = "Try a different search or filter.",
+  emptyTitle,
+  emptySubtitle,
 }: ActListProps) {
+  const { t, n } = useLanguage();
   const [page, setPage] = useState(1);
   const [retryTick, setRetryTick] = useState(0);
   const [data, setData] = useState<PaginatedActs | null>(null);
@@ -66,13 +68,13 @@ export default function ActList({
   if (error) {
     return (
       <div className="rounded-lg border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
-        <p className="font-medium">Something went wrong</p>
+        <p className="font-medium">{t("somethingWentWrong")}</p>
         <p className="mt-1 text-sm opacity-90">{error}</p>
         <button
           onClick={() => setRetryTick((t) => t + 1)}
           className="mt-4 rounded-lg bg-[var(--brand-green)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-green-dark)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)] focus-visible:ring-offset-1"
         >
-          Retry
+          {t("retry")}
         </button>
       </div>
     );
@@ -96,9 +98,9 @@ export default function ActList({
             />
           </svg>
         </div>
-        <p className="font-medium text-[var(--text-primary)]">{emptyTitle}</p>
+        <p className="font-medium text-[var(--text-primary)]">{emptyTitle || t("noLawsFound")}</p>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          {emptySubtitle}
+          {emptySubtitle || t("tryDifferentSearch")}
         </p>
       </div>
     );
@@ -134,10 +136,10 @@ export default function ActList({
           disabled={!canPrev}
           className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--brand-green-light)] hover:text-[var(--text-on-green-light)] disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
         >
-          Previous
+          {t("previous")}
         </button>
         <span className="text-sm text-[var(--text-secondary)]">
-          Page {page} of {totalPages}
+          {t("pageOf", { page: n(page), total: n(totalPages) })}
         </span>
         <button
           onClick={() => {
@@ -147,7 +149,7 @@ export default function ActList({
           disabled={!canNext}
           className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--brand-green-light)] hover:text-[var(--text-on-green-light)] disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
         >
-          Next
+          {t("next")}
         </button>
       </div>
     </div>
@@ -155,11 +157,12 @@ export default function ActList({
 }
 
 function ActRow({ act, onClick }: { act: Act; onClick: () => void }) {
+  const { t, n } = useLanguage();
   const languageLabel =
     act.language === "en"
-      ? "English"
+      ? t("english")
       : act.language === "bn"
-        ? "Bengali"
+        ? t("bengali")
         : act.language || null;
 
   return (
@@ -172,11 +175,11 @@ function ActRow({ act, onClick }: { act: Act; onClick: () => void }) {
           {act.title}
         </p>
         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-[var(--text-secondary)]">
-          {act.year != null && <span>{act.year}</span>}
+          {act.year != null && <span>{n(act.year)}</span>}
           {act.date_of_publication && (
             <span className="flex items-center gap-1.5">
               <span className="text-[var(--border)]">•</span>
-              {act.date_of_publication}
+              {n(act.date_of_publication)}
             </span>
           )}
           {act.status && (

@@ -8,10 +8,12 @@ import Home from "./Home";
 import Settings from "./Settings";
 import Sidebar from "./Sidebar";
 import Toast from "./Toast";
+import { useLanguage } from "../i18n/LanguageContext";
 
 type Page = "home" | "settings" | "about" | "act";
 
 export default function MainApp() {
+  const { t } = useLanguage();
   const [page, setPage] = useState<Page>("home");
   const [actId, setActId] = useState<number | null>(null);
   const [volumeTitle, setVolumeTitle] = useState<string | undefined>(undefined);
@@ -31,7 +33,7 @@ export default function MainApp() {
 
   useEffect(() => {
     // Check for updates on mount
-    invoke("check_for_update").catch(console.error);
+    invoke("check_for_update", { manual: false }).catch(console.error);
 
     // Listen for toast events
     const unlisten = listen<{
@@ -39,7 +41,23 @@ export default function MainApp() {
       message: string;
       action: string;
     }>("update-toast", (e) => {
-      setToast(e.payload);
+      let title = e.payload.title;
+      let message = e.payload.message;
+      
+      if (title === "Database Update") {
+        title = t("databaseUpdateTitle");
+        const sizeMatch = message.match(/An updated database may be available \((\d+) MB\)/);
+        if (sizeMatch) {
+          message = t("updateAvailableSize", { size: sizeMatch[1] });
+        } else {
+          message = t("updateAvailable");
+        }
+      } else if (title === "Database Update Available") {
+        title = t("databaseUpdateAvailableTitle");
+        message = t("updateAvailableManual");
+      }
+      
+      setToast({ ...e.payload, title, message });
     });
     return () => {
       unlisten.then((fn) => fn());

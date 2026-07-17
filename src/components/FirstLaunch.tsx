@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, UnlistenFn } from "@tauri-apps/api/event";
+import { useLanguage } from "../i18n/LanguageContext";
 
 // ── Types ──────────────────────────────────────────────────────────
 
@@ -28,6 +29,7 @@ interface Props {
 }
 
 export default function FirstLaunch({ onComplete }: Props) {
+  const { t, n } = useLanguage();
   const [state, setState] = useState<DownloadState>("idle");
   const [downloaded, setDownloaded] = useState(0);
   const [total, setTotal] = useState<number | null>(null);
@@ -96,10 +98,10 @@ export default function FirstLaunch({ onComplete }: Props) {
       : 0;
 
   const subheading: Record<DownloadState, string> = {
-    idle: "Download the Bangladesh Law Database to get started.",
-    downloading: "Downloading law database...",
-    error: "Something went wrong",
-    done: "Database ready! All laws are now available offline.",
+    idle: t("downloadingDesc"),
+    downloading: t("downloadingState"),
+    error: t("somethingWentWrong"),
+    done: t("databaseReady"),
   };
 
   // ── Render ─────────────────────────────────────────────────────
@@ -141,20 +143,19 @@ export default function FirstLaunch({ onComplete }: Props) {
 
           {/* ── Heading ────────────────────────────────────────── */}
           <h1 className="text-2xl font-bold text-center text-gray-900 mb-2">
-            Laws of BD
+            {t("lawsOfBD")}
           </h1>
 
           <p className="text-gray-500 text-center mb-8">
             {subheading[state]}
           </p>
 
-          {/* ── Idle state ─────────────────────────────────────── */}
           {state === "idle" && (
             <button
               onClick={startDownload}
               className="w-full py-3 px-6 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-medium rounded-lg shadow-md hover:from-blue-700 hover:to-blue-800 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 cursor-pointer"
             >
-              Start Download
+              {t("startDownload")}
             </button>
           )}
 
@@ -177,7 +178,7 @@ export default function FirstLaunch({ onComplete }: Props) {
 
               {/* Download status text */}
               <p className="text-sm text-gray-600 text-center">
-                {formatBytes(downloaded, total)}
+                {n(formatBytes(downloaded, total))}
               </p>
             </div>
           )}
@@ -203,7 +204,7 @@ export default function FirstLaunch({ onComplete }: Props) {
                   </svg>
                   <div>
                     <p className="text-sm font-medium text-red-800">
-                      Download failed
+                      {t("downloadFailed")}
                     </p>
                     <p className="text-sm text-red-600 mt-1 break-words">
                       {error}
@@ -215,7 +216,7 @@ export default function FirstLaunch({ onComplete }: Props) {
                 onClick={startDownload}
                 className="w-full py-3 px-6 bg-gradient-to-r from-red-500 to-red-600 text-white font-medium rounded-lg shadow-md hover:from-red-600 hover:to-red-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 cursor-pointer"
               >
-                Retry
+                {t("retry")}
               </button>
             </div>
           )}
@@ -242,13 +243,13 @@ export default function FirstLaunch({ onComplete }: Props) {
                 </div>
               </div>
               <p className="text-gray-700 font-medium">
-                Database ready! All laws are now available offline.
+                {t("databaseReady")}
               </p>
               <button
                 onClick={() => onComplete?.()}
                 className="w-full py-3 px-6 bg-gradient-to-r from-green-500 to-green-600 text-white font-medium rounded-lg shadow-md hover:from-green-600 hover:to-green-700 hover:shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 cursor-pointer"
               >
-                Continue
+                {t("continueBtn")}
               </button>
             </div>
           )}

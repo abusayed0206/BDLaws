@@ -13,7 +13,7 @@ const CHECK_INTERVAL_SECS: u64 = 14 * 24 * 60 * 60; // 2 weeks
 /// Check if an update is needed and notify via toast event.
 /// Called on app startup and can be triggered manually.
 #[tauri::command]
-pub async fn check_for_update(app: AppHandle) -> Result<(), String> {
+pub async fn check_for_update(app: AppHandle, manual: bool) -> Result<(), String> {
     // 1. Check when last update was
     let app_data_dir = app
         .path()
@@ -29,15 +29,15 @@ pub async fn check_for_update(app: AppHandle) -> Result<(), String> {
     let conn = rusqlite::Connection::open(&db_path)
         .map_err(|e| format!("DB error: {}", e))?;
 
-    let last_synced: Option<String> = conn
+    let last_checked: Option<String> = conn
         .query_row(
-            "SELECT value FROM meta WHERE key = 'last_synced_at'",
+            "SELECT value FROM meta WHERE key = 'last_checked_at'",
             [],
             |row| row.get(0),
         )
         .ok();
 
-    let last_synced_time = last_synced
+    let last_checked_time = last_checked
         .and_then(|s| s.parse::<u64>().ok())
         .unwrap_or(0);
     let now = std::time::SystemTime::now()
@@ -46,10 +46,16 @@ pub async fn check_for_update(app: AppHandle) -> Result<(), String> {
         .as_secs();
 
     // 2. Check if enough time has passed
-    if now - last_synced_time < CHECK_INTERVAL_SECS {
-        // Not due yet for an automatic check.
-        // For manual triggers we still proceed.
+    if !manual && (now - last_checked_time < CHECK_INTERVAL_SECS) {
+        return Ok(());
     }
+
+    // Update the last checked time
+    let _ = conn.execute(
+        "INSERT INTO meta (key, value) VALUES ('last_checked_at', ?1)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        [now.to_string()],
+    );
 
     // 3. Check remote for update availability
     let client = reqwest::Client::builder()

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import FirstLaunch from "./components/FirstLaunch";
 import MainApp from "./components/MainApp";
+import { LanguageProvider } from "./i18n/LanguageContext";
 
 function App() {
   const [dbReady, setDbReady] = useState<boolean | null>(null);
@@ -37,14 +38,20 @@ function App() {
   // DB not ready → show first launch
   if (!dbReady) {
     return (
-      <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
-        <FirstLaunch onComplete={() => setDbReady(true)} />
-      </div>
+      <LanguageProvider>
+        <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
+          <FirstLaunch onComplete={() => setDbReady(true)} />
+        </div>
+      </LanguageProvider>
     );
   }
 
   // DB ready → show main app
-  return <MainApp />;
+  return (
+    <LanguageProvider>
+      <MainApp />
+    </LanguageProvider>
+  );
 }
 
 export default App;

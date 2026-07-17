@@ -43,4 +43,34 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Bornopata";
+  src: url("./assets/fonts/Bornopata-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
+@font-face {
+  font-family: "Ekush";
+  src: url("./assets/fonts/Ekush-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Bangla";
+  src: url("./assets/fonts/Bangla.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "BCC Purno";
+  src: url("./assets/fonts/BCC Purno Black Color.ttf") format("truetype");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}

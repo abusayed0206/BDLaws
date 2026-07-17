@@ -47,7 +47,7 @@
     "publisher": "CN=8EA73F0A-0DC1-449F-A896-493A34649C49",
     "category": "Reference",
     "shortDescription": "Offline-first Bangladeshi law reference app",
-    "longDescription": "Browse and search all 1,600+ Bangladeshi acts offline. Full-text search with FTS5, AI-powered Q&A (BYOK), and always-up-to-date law database.",
+    "longDescription": "Browse and search all 1,600+ Bangladeshi acts offline. Full-text search with FTS5, AI-powered Q&A, and always-up-to-date law database.",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",

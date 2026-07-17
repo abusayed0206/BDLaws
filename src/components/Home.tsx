@@ -4,19 +4,21 @@ import type { HomeTab, PaginatedActs, SearchResult, Volume } from "../types";
 import ActList from "./ActList";
 import VolumeGrid from "./VolumeGrid";
 import YearGrid from "./YearGrid";
+import { useLanguage } from "../i18n/LanguageContext";
 
 interface HomeProps {
   onSelectAct: (id: number, context?: { volumeTitle?: string }) => void;
   navAction?: { type: string; timestamp: number; payload?: any } | null;
 }
 
-const TABS: { key: HomeTab; label: string }[] = [
-  { key: "chronological", label: "Chronological" },
-  { key: "volume", label: "Volume" },
-  { key: "year", label: "Year" },
+const TABS: { key: HomeTab; labelKey: string }[] = [
+  { key: "chronological", labelKey: "allActs" },
+  { key: "volume", labelKey: "browseByVolume" },
+  { key: "year", labelKey: "browseByYear" },
 ];
 
 export default function Home({ onSelectAct, navAction }: HomeProps) {
+  const { t, n, translateTitle } = useLanguage();
   const [activeTab, setActiveTab] = useState<HomeTab>("chronological");
   const [subView, setSubView] = useState<"tabs" | "volume" | "year" | "search">(
     "tabs",
@@ -130,10 +132,10 @@ export default function Home({ onSelectAct, navAction }: HomeProps) {
         {/* Hero */}
         <div className="mb-10 text-center">
           <h1 className="text-3xl font-semibold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-            Search the Laws of Bangladesh
+            {t("searchTitle")}
           </h1>
           <p className="mt-2 text-[var(--text-secondary)]">
-            Search across the full offline database of acts and sections.
+            {t("searchDesc")}
           </p>
 
           <div className="mx-auto mt-6 flex max-w-2xl items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-2 shadow-sm transition-shadow focus-within:shadow-md focus-within:ring-1 focus-within:ring-[var(--brand-green)]">
@@ -158,7 +160,7 @@ export default function Home({ onSelectAct, navAction }: HomeProps) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-              placeholder="Search by title, section, or keyword…"
+              placeholder={t("searchPlaceholder")}
               className="flex-1 bg-transparent px-2 py-3 text-lg text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
             />
             <button
@@ -166,7 +168,7 @@ export default function Home({ onSelectAct, navAction }: HomeProps) {
               disabled={searchLoading}
               className="rounded-lg bg-[var(--brand-green)] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-green-dark)] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)] focus-visible:ring-offset-2"
             >
-              {searchLoading ? "Searching…" : "Search"}
+              {searchLoading ? t("searching") : t("search")}
             </button>
           </div>
         </div>
@@ -191,7 +193,7 @@ export default function Home({ onSelectAct, navAction }: HomeProps) {
                   d="M15 19l-7-7 7-7"
                 />
               </svg>
-              Back to browse
+              {t("backToBrowse")}
             </button>
             <SearchResults
               query={query}
@@ -218,7 +220,7 @@ export default function Home({ onSelectAct, navAction }: HomeProps) {
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
-                    {tab.label}
+                    {t(tab.labelKey)}
                     {activeTab === tab.key && (
                       <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[var(--brand-green)]" />
                     )}
@@ -264,10 +266,10 @@ export default function Home({ onSelectAct, navAction }: HomeProps) {
                           d="M15 19l-7-7 7-7"
                         />
                       </svg>
-                      All volumes
+                      {t("allVolumes")}
                     </button>
                     <h2 className="text-xl font-semibold text-[var(--text-primary)]">
-                      Volume {selectedVolume.number} — {selectedVolume.title}
+                      {t("volumeTitle", { number: n(selectedVolume.number), title: translateTitle(selectedVolume.title) })}
                     </h2>
                   </div>
                 </div>
@@ -302,10 +304,10 @@ export default function Home({ onSelectAct, navAction }: HomeProps) {
                           d="M15 19l-7-7 7-7"
                         />
                       </svg>
-                      All years
+                      {t("allYears")}
                     </button>
                     <h2 className="text-xl font-semibold text-[var(--text-primary)]">
-                      Laws from {selectedYear}
+                      {t("lawsFromYear", { year: selectedYear })}
                     </h2>
                   </div>
                 </div>
@@ -338,6 +340,7 @@ function SearchResults({
   error,
   onActClick,
 }: SearchResultsProps) {
+  const { t, n } = useLanguage();
   if (loading) {
     return <SearchSkeleton />;
   }
@@ -345,7 +348,7 @@ function SearchResults({
   if (error) {
     return (
       <div className="rounded-lg border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
-        <p className="font-medium">Search failed</p>
+        <p className="font-medium">{t("searchFailed")}</p>
         <p className="mt-1 text-sm opacity-90">{error}</p>
       </div>
     );
@@ -355,10 +358,10 @@ function SearchResults({
     return (
       <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-10 text-center">
         <p className="font-medium text-[var(--text-primary)]">
-          No results for &ldquo;{query}&rdquo;
+          {t("noResultsFor", { query })}
         </p>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Try different keywords, a shorter phrase, or check your spelling.
+          {t("tryDifferentKeywords")}
         </p>
       </div>
     );
@@ -367,8 +370,7 @@ function SearchResults({
   return (
     <div className="space-y-3">
       <p className="text-sm text-[var(--text-secondary)]">
-        {results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;
-        {query}&rdquo;
+        {t("resultsCount", { count: n(results.length), s: results.length !== 1 ? "s" : "", query })}
       </p>
       {results.map((result, index) => (
         <button

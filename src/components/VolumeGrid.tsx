@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Volume } from "../types";
+import { useLanguage } from "../i18n/LanguageContext";
 
 interface VolumeGridProps {
   onVolumeClick: (volume: Volume) => void;
 }
 
 export default function VolumeGrid({ onVolumeClick }: VolumeGridProps) {
+  const { t, translateTitle } = useLanguage();
   const [volumes, setVolumes] = useState<Volume[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,7 @@ export default function VolumeGrid({ onVolumeClick }: VolumeGridProps) {
   if (error) {
     return (
       <div className="rounded-lg border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
-        <p className="font-medium">Failed to load volumes</p>
+        <p className="font-medium">{t("failedToLoadVolumes")}</p>
         <p className="mt-1 text-sm opacity-90">{error}</p>
       </div>
     );
@@ -49,7 +51,7 @@ export default function VolumeGrid({ onVolumeClick }: VolumeGridProps) {
   if (!volumes || volumes.length === 0) {
     return (
       <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-10 text-center">
-        <p className="text-[var(--text-secondary)]">No volumes found.</p>
+        <p className="text-[var(--text-secondary)]">{t("noVolumesFound")}</p>
       </div>
     );
   }
@@ -66,10 +68,10 @@ export default function VolumeGrid({ onVolumeClick }: VolumeGridProps) {
             <span className="text-sm font-bold">{toRoman(volume.number)}</span>
           </div>
           <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-tertiary)]">
-            Volume {volume.number}
+            {t("volumeX", { number: volume.number })}
           </p>
           <p className="mt-1 font-semibold text-[var(--text-primary)] line-clamp-2">
-            {volume.title}
+            {translateTitle(volume.title)}
           </p>
         </button>
       ))}

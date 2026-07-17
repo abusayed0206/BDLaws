@@ -16,6 +16,18 @@ fn greet(name: &str) -> String {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .setup(|app| {
+            if let Some(window) = app.get_webview_window("main") {
+                // Explicitly set the window icon at runtime so the taskbar
+                // and Task Manager always show the correct icon even when
+                // the binary has not been fully rebuilt yet.
+                let icon = tauri::image::Image::from_bytes(
+                    include_bytes!("../icons/icon.png")
+                ).expect("Failed to load icon");
+                let _ = window.set_icon(icon);
+            }
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             greet,
             download::download_laws,

@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { useLanguage } from "../i18n/LanguageContext";
 
 interface YearGridProps {
   onYearClick: (year: number) => void;
 }
 
 export default function YearGrid({ onYearClick }: YearGridProps) {
+  const { t, n } = useLanguage();
   const [years, setYears] = useState<number[] | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -39,7 +41,7 @@ export default function YearGrid({ onYearClick }: YearGridProps) {
   if (error) {
     return (
       <div className="rounded-lg border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
-        <p className="font-medium">Failed to load years</p>
+        <p className="font-medium">{t("failedToLoadYears")}</p>
         <p className="mt-1 text-sm opacity-90">{error}</p>
       </div>
     );
@@ -48,7 +50,7 @@ export default function YearGrid({ onYearClick }: YearGridProps) {
   if (!years || years.length === 0) {
     return (
       <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-10 text-center">
-        <p className="text-[var(--text-secondary)]">No years found.</p>
+        <p className="text-[var(--text-secondary)]">{t("noYearsFound")}</p>
       </div>
     );
   }
@@ -61,7 +63,7 @@ export default function YearGrid({ onYearClick }: YearGridProps) {
           onClick={() => onYearClick(year)}
           className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] py-4 text-center text-sm font-semibold text-[var(--text-primary)] shadow-sm transition-all duration-150 hover:border-[var(--brand-green)]/40 hover:bg-[var(--brand-green-light)] hover:text-[var(--text-on-green-light)] hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
         >
-          {year}
+          {n(year)}
         </button>
       ))}
     </div>

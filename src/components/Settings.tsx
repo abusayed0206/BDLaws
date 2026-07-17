@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen, UnlistenFn } from "@tauri-apps/api/event";
 import type { UpdateStatus } from "../types";
+import { useLanguage } from "../i18n/LanguageContext";
 
 export default function Settings() {
+  const { t, n } = useLanguage();
   const [updateState, setUpdateState] = useState<UpdateStatus | null>(null);
   const [loading, setLoading] = useState(false);
   const unlistenRef = useRef<UnlistenFn | null>(null);
@@ -81,7 +83,7 @@ export default function Settings() {
       const result = await invoke<string>("export_database");
       alert(result);
     } catch (err) {
-      alert("Failed to export database: " + err);
+      alert(t("exportFailed") + err);
     }
   }
 
@@ -90,26 +92,26 @@ export default function Settings() {
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="mb-2">
           <h1 className="text-2xl font-semibold text-[var(--text-primary)]">
-            Settings
+            {t("settings")}
           </h1>
           <p className="text-[var(--text-secondary)]">
-            Manage AI provider keys and update the law database.
+            {t("settingsDesc")}
           </p>
         </div>
 
         {/* Appearance Section */}
         <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-2">
-            Appearance
+            {t("appearance")}
           </h2>
           <p className="text-sm text-[var(--text-secondary)] mb-4">
-            Customize the font used for displaying laws.
+            {t("appearanceDesc")}
           </p>
 
           <div className="space-y-4">
             <div>
               <label htmlFor="font-select" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
-                App Font
+                {t("appFont")}
               </label>
               <select
                 id="font-select"
@@ -122,8 +124,12 @@ export default function Settings() {
                 }}
                 className="w-full max-w-xs rounded-lg border border-[var(--border)] bg-[var(--bg-page)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
               >
-                <option value="Kalpurush">Kalpurush (Default)</option>
+                <option value="Kalpurush">Kalpurush (ডিফল্ট)</option>
                 <option value="Bornomala">Bornomala</option>
+                <option value="Bornopata">Bornopata</option>
+                <option value="Ekush">Ekush</option>
+                <option value="Bangla">Bangla</option>
+                <option value="BCC Purno">BCC Purno Black</option>
               </select>
             </div>
           </div>
@@ -134,11 +140,10 @@ export default function Settings() {
         {/* Update section */}
         <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-4">
-            Database Update
+            {t("databaseUpdate")}
           </h2>
           <p className="text-sm text-[var(--text-secondary)] mb-4">
-            Check for the latest version of the Bangladesh law database. Your
-            existing data will be preserved until the update is verified.
+            {t("databaseUpdateDesc")}
           </p>
 
           {updateState && (
@@ -165,8 +170,8 @@ export default function Settings() {
                     />
                   </div>
                   <p className="text-xs text-[var(--text-tertiary)]">
-                    {formatBytes(downloadedBytes)}
-                    {totalBytes != null && ` / ${formatBytes(totalBytes)} MB`}
+                    {n(formatBytes(downloadedBytes))}
+                    {totalBytes != null && ` / ${n(formatBytes(totalBytes))} MB`}
                   </p>
                 </div>
               )}
@@ -182,7 +187,7 @@ export default function Settings() {
                     />
                   </div>
                   <p className="text-xs text-[var(--text-tertiary)]">
-                    Parsing {actsParsed} of {totalActs || "?"} acts
+                    {t("parsingActs", { parsed: actsParsed, total: totalActs || "?" })}
                   </p>
                 </div>
               )}
@@ -200,25 +205,23 @@ export default function Settings() {
             disabled={loading}
             className="rounded-lg bg-[var(--brand-green)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-green-dark)] disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
           >
-            {loading ? "Updating..." : "Check for Updates"}
+            {loading ? t("updating") : t("checkForUpdates")}
           </button>
         </div>
 
         {/* Database info */}
         <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
           <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-2">
-            Database Status
+            {t("databaseStatusTitle")}
           </h2>
           <p className="text-sm text-[var(--text-secondary)] mb-4">
-            The app checks for database updates automatically every 2 weeks.
-            You&rsquo;ll see a notification when a newer version is available.
-            You can also manually export your active SQLite database below.
+            {t("databaseStatusDesc")}
           </p>
           <button
             onClick={handleExportDb}
             className="rounded-lg border border-[var(--border)] bg-[var(--bg-page)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--brand-green-light)] hover:text-[var(--text-on-green-light)] hover:border-[var(--brand-green)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
           >
-            Export SQLite Database
+            {t("exportSQLite")}
           </button>
         </div>
       </div>
