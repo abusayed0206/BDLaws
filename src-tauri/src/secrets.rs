@@ -20,10 +20,7 @@ pub fn get_api_key(provider: String) -> Result<String, String> {
         Entry::new(SERVICE_NAME, &provider).map_err(|e| format!("Keychain access error: {}", e))?;
     entry.get_password().map_err(|e| match e {
         keyring::Error::NoEntry => {
-            format!(
-                "No API key found for {}. Add one in Settings.",
-                provider
-            )
+            format!("No API key found for {}. Add one in Settings.", provider)
         }
         _ => format!("Failed to read API key: {}", e),
     })

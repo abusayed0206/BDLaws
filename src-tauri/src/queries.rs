@@ -13,8 +13,7 @@ fn open_db(app: &AppHandle) -> Result<Connection, String> {
     let db_path = app_data_dir.join("laws.sqlite");
     if !db_path.exists() {
         return Err(
-            "Database not found. Please download and process the law database first."
-                .to_string(),
+            "Database not found. Please download and process the law database first.".to_string(),
         );
     }
     Connection::open(&db_path).map_err(|e| format!("Failed to open database: {}", e))
@@ -96,8 +95,7 @@ pub fn check_db_ready(app: AppHandle) -> Result<bool, String> {
         return Ok(false);
     }
 
-    let conn = Connection::open(&db_path)
-        .map_err(|e| format!("Failed to open database: {}", e))?;
+    let conn = Connection::open(&db_path).map_err(|e| format!("Failed to open database: {}", e))?;
 
     let count: i64 = conn
         .query_row("SELECT COUNT(*) FROM volumes", [], |row| row.get(0))

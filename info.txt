@@ -1,0 +1,44 @@
+=========================================
+BDLaws (বাংলাদেশের আইনসমূহ) - Info & Store Details
+=========================================
+
+-----------------------------------------
+English Version
+-----------------------------------------
+
+[Short Description]
+Offline-first Bangladeshi law reference app with blazing-fast search and AI-assisted reading.
+
+[Description]
+BDLaws is a comprehensive, offline-first application designed to provide instant access to over 1,600+ legislative acts of Bangladesh. Featuring lightning-fast full-text search, a seamless AI assistant integration that opens your favorite web-based AI chat (ChatGPT, Claude, Gemini, etc.) pre-loaded with the law you are reading, and complete bilingual support (English & Bengali). The database stays up-to-date automatically, ensuring you always have the latest laws at your fingertips—all without requiring a constant internet connection. Your privacy is paramount: the app collects no personal data and requires no account.
+
+[Features]
+- Offline Access: Browse and read 1,600+ Bangladeshi acts (BD Code) completely offline.
+- Blazing-Fast Search: Find exactly what you need with local full-text search (FTS5).
+- AI Reading Assistant: Instantly open any law in your preferred web-based AI chat (ChatGPT, Claude, Gemini, etc.) with a pre-filled prompt to get quick explanations and answers.
+- Bilingual Interface: Seamlessly switch between English and Bengali across the entire app.
+- Always Up-to-Date: Automatic background checks ensure your local database is current.
+- Customizable Typography: Choose from 6 different Bengali fonts (Kalpurush, Bornomala, Bornopata, Ekush, Bangla, BCC Purno).
+- Beautiful Design: Modern UI with Dark and Light mode support.
+- Privacy First: No telemetry, no cloud accounts, no personal data collection.
+
+
+-----------------------------------------
+বাংলা সংস্করণ (Bengali Version)
+-----------------------------------------
+
+[সংক্ষিপ্ত বিবরণ]
+অফলাইন-ফার্স্ট বাংলাদেশের আইন রেফারেন্স অ্যাপ, যেখানে রয়েছে বিদ্যুৎ-গতির সার্চ এবং এআই-সহায়তায় পড়ার সুবিধা।
+
+[বিবরণ]
+BDLaws একটি পূর্ণাঙ্গ, অফলাইন-ফার্স্ট অ্যাপ্লিকেশন যা বাংলাদেশের ১৬০০+ আইনের দ্রুত অ্যাক্সেস প্রদান করে। এতে রয়েছে বিদ্যুৎ-গতির ফুল-টেক্সট সার্চ, এবং আপনার পছন্দের ওয়েব-ভিত্তিক এআই চ্যাট (ChatGPT, Claude, Gemini ইত্যাদি) সরাসরি পড়তে থাকা আইনটি নিয়ে খুলে দেওয়ার সুবিধা এবং সম্পূর্ণ দ্বিভাষিক সাপোর্ট (ইংরেজি এবং বাংলা)। ডাটাবেসটি স্বয়ংক্রিয়ভাবে আপডেট হয়, যার ফলে কোনো সার্বক্ষণিক ইন্টারনেট সংযোগ ছাড়াই আপনার কাছে সবসময় সর্বশেষ আইনগুলো থাকে। আপনার গোপনীয়তা আমাদের কাছে সর্বোচ্চ অগ্রাধিকার: অ্যাপটি কোনো ব্যক্তিগত তথ্য সংগ্রহ করে না এবং কোনো অ্যাকাউন্টের প্রয়োজন নেই।
+
+[বৈশিষ্ট্যসমূহ]
+- অফলাইন অ্যাক্সেস: ১৬০০+ বাংলাদেশ কোড (আইন) সম্পূর্ণ অফলাইনে ব্রাউজ করুন এবং পড়ুন।
+- দ্রুত গতির সার্চ: লোকাল ফুল-টেক্সট সার্চের (FTS5) মাধ্যমে আপনার কাঙ্ক্ষিত তথ্য খুঁজে বের করুন নিমিষেই।
+- এআই রিডিং অ্যাসিস্ট্যান্ট: যেকোনো আইন সরাসরি আপনার পছন্দের ওয়েব-ভিত্তিক এআই চ্যাটে (ChatGPT, Claude, Gemini ইত্যাদি) পূর্ব-নির্ধারিত প্রম্পট সহ খুলুন এবং সহজ ব্যাখ্যা পান।
+- দ্বিভাষিক ইন্টারফেস: পুরো অ্যাপজুড়ে খুব সহজেই ইংরেজি এবং বাংলা ভাষার মধ্যে পরিবর্তন করুন।
+- সবসময় আপ-টু-ডেট: স্বয়ংক্রিয় ব্যাকগ্রাউন্ড আপডেটের মাধ্যমে আপনার লোকাল ডাটাবেস সবসময় হালনাগাদ থাকে।
+- কাস্টমাইজযোগ্য ফন্ট: কালপুরুষ, বর্ণমালা, বর্ণপাতা, একুশ, বাংলা, বিসিসি পূর্ণ সহ ৬টি ভিন্ন বাংলা ফন্ট থেকে বেছে নিন।
+- দৃষ্টিনন্দন ডিজাইন: ডার্ক এবং লাইট মোড সাপোর্টসহ আধুনিক ইউজার ইন্টারফেস।
+- সম্পূর্ণ সুরক্ষিত: কোনো ক্লাউড অ্যাকাউন্ট নেই, কোনো ইউজার ট্র্যাকিং নেই, কোনো ব্যক্তিগত তথ্য সংগ্রহ নেই।

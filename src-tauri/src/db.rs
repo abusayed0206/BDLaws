@@ -23,13 +23,19 @@ pub fn init_db(path: &Path) -> SqlResult<Connection> {
         CREATE VIRTUAL TABLE IF NOT EXISTS acts_fts USING fts5(title, content='acts', content_rowid='id');
     ",
     )?;
-    conn.execute("INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?1)", [SCHEMA_VERSION.to_string()])?;
+    conn.execute(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?1)",
+        [SCHEMA_VERSION.to_string()],
+    )?;
     Ok(conn)
 }
 
 #[allow(dead_code)]
 pub fn populate_fts(conn: &Connection) -> SqlResult<()> {
-    conn.execute("INSERT INTO sections_fts(sections_fts) VALUES('rebuild')", [])?;
+    conn.execute(
+        "INSERT INTO sections_fts(sections_fts) VALUES('rebuild')",
+        [],
+    )?;
     conn.execute("INSERT INTO acts_fts(acts_fts) VALUES('rebuild')", [])?;
     Ok(())
 }

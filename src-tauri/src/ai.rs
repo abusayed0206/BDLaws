@@ -113,8 +113,7 @@ fn search_relevant_context(app: &AppHandle, question: &str) -> Result<Vec<Source
         .map_err(|e| format!("Path error: {}", e))?;
     let db_path = app_data_dir.join("laws.sqlite");
 
-    let conn = rusqlite::Connection::open(&db_path)
-        .map_err(|e| format!("DB error: {}", e))?;
+    let conn = rusqlite::Connection::open(&db_path).map_err(|e| format!("DB error: {}", e))?;
 
     // Escape double-quotes for FTS5 phrase syntax, then wrap in quotes
     let escaped = question.replace('"', "\"\"");
@@ -256,7 +255,12 @@ async fn stream_openai(
             if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(data) {
                 if let Some(content) = parsed["choices"][0]["delta"]["content"].as_str() {
                     answer.push_str(content);
-                    let _ = app.emit("ai-token", AiToken { token: content.to_string() });
+                    let _ = app.emit(
+                        "ai-token",
+                        AiToken {
+                            token: content.to_string(),
+                        },
+                    );
                 }
             }
         }
@@ -323,7 +327,12 @@ async fn stream_anthropic(
                 if parsed["type"] == "content_block_delta" {
                     if let Some(text_delta) = parsed["delta"]["text"].as_str() {
                         answer.push_str(text_delta);
-                        let _ = app.emit("ai-token", AiToken { token: text_delta.to_string() });
+                        let _ = app.emit(
+                            "ai-token",
+                            AiToken {
+                                token: text_delta.to_string(),
+                            },
+                        );
                     }
                 }
             }
@@ -406,8 +415,12 @@ async fn stream_google(
                             for part in parts {
                                 if let Some(text_delta) = part["text"].as_str() {
                                     answer.push_str(text_delta);
-                                    let _ =
-                                        app.emit("ai-token", AiToken { token: text_delta.to_string() });
+                                    let _ = app.emit(
+                                        "ai-token",
+                                        AiToken {
+                                            token: text_delta.to_string(),
+                                        },
+                                    );
                                 }
                             }
                         }

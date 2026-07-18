@@ -11,11 +11,11 @@ export const translations: Translations = {
   home: { en: "Home", bn: "হোম" },
   settings: { en: "Settings", bn: "সেটিংস" },
   about: { en: "About", bn: "পরিচিতি" },
-  
+
   // Home Tabs
   browseByYear: { en: "Browse by Year", bn: "বছর অনুযায়ী ব্রাউজ করুন" },
   browseByVolume: { en: "Browse by Volume", bn: "ভলিউম অনুযায়ী ব্রাউজ করুন" },
-  
+
   // Search
   searchTitle: { en: "Search the Laws of Bangladesh", bn: "বাংলাদেশের আইন অনুসন্ধান করুন" },
   searchDesc: { en: "Search across the full offline database of acts and sections.", bn: "আইন এবং ধারার পূর্ণ অফলাইন ডাটাবেস অনুসন্ধান করুন।" },
@@ -27,7 +27,7 @@ export const translations: Translations = {
   noResultsFor: { en: "No results for “{query}”", bn: "“{query}”-এর জন্য কোনো ফলাফল পাওয়া যায়নি" },
   tryDifferentKeywords: { en: "Try different keywords, a shorter phrase, or check your spelling.", bn: "ভিন্ন মূলশব্দ, একটি ছোট বাক্য, অথবা বানান পরীক্ষা করে দেখুন।" },
   resultsCount: { en: "{count} result{s} for “{query}”", bn: "“{query}”-এর জন্য {count} টি ফলাফল" },
-  
+
   // Pagination & Lists
   previous: { en: "Previous", bn: "পূর্ববর্তী" },
   next: { en: "Next", bn: "পরবর্তী" },
@@ -38,12 +38,12 @@ export const translations: Translations = {
   retry: { en: "Retry", bn: "পুনরায় চেষ্টা করুন" },
   english: { en: "English", bn: "ইংরেজি" },
   bengali: { en: "Bengali", bn: "বাংলা" },
-  
+
   // States
   loading: { en: "Loading...", bn: "লোড হচ্ছে..." },
   noActsFound: { en: "No acts found matching your search.", bn: "আপনার অনুসন্ধানের সাথে মিলে এমন কোন আইন পাওয়া যায়নি।" },
   noActsInYear: { en: "No acts found for this year.", bn: "এই বছরের জন্য কোন আইন পাওয়া যায়নি।" },
-  
+
   // Year & Volume Grid
   allActs: { en: "All Acts", bn: "সকল আইন" },
   allVolumes: { en: "All volumes", bn: "সকল ভলিউম" },
@@ -59,7 +59,7 @@ export const translations: Translations = {
   noVolumesFound: { en: "No volumes found.", bn: "কোন ভলিউম পাওয়া যায়নি।" },
   failedToLoadYears: { en: "Failed to load years", bn: "বছর লোড করতে ব্যর্থ হয়েছে" },
   noYearsFound: { en: "No years found.", bn: "কোন বছর পাওয়া যায়নি।" },
-  
+
   // Act Detail
   askAI: { en: "Ask AI", bn: "AI কে জিজ্ঞাসা করুন" },
   openInChatGPT: { en: "ChatGPT", bn: "ChatGPT" },
@@ -71,7 +71,7 @@ export const translations: Translations = {
   dateOfPublication: { en: "Date of Publication", bn: "প্রকাশনার তারিখ" },
   actNo: { en: "Act No", bn: "আইন নং" },
   language: { en: "Language", bn: "ভাষা" },
-  
+
   // Settings
   theme: { en: "Theme", bn: "থিম" },
   lightTheme: { en: "Light Theme", bn: "লাইট থিম" },
@@ -108,10 +108,10 @@ export const translations: Translations = {
   lawsSourcedFrom: { en: "Laws sourced from ", bn: "আইনের উৎস " },
   developerTitle: { en: "Civil Engineer & Developer", bn: "সিভিল ইঞ্জিনিয়ার ও ডেভেলপার" },
   developerBio: { en: "Civil Engineering graduate from CUET with a specialization in Structural Engineering and a strong interest in seismic-related research. Combining engineering knowledge with programming skills to develop practical solutions and contribute to research-driven projects.", bn: "চুয়েট থেকে সিভিল ইঞ্জিনিয়ারিংয়ে স্নাতক, স্ট্রাকচারাল ইঞ্জিনিয়ারিংয়ে বিশেষীকরণ এবং সিসমিক-সম্পর্কিত গবেষণায় দৃঢ় আগ্রহ। ব্যবহারিক সমাধান তৈরি করতে এবং গবেষণা-চালিত প্রকল্পগুলোতে অবদান রাখতে প্রোগ্রামিং দক্ষতার সাথে প্রকৌশল জ্ঞানের সমন্বয় করছেন।" },
-  
+
   // First Launch
   welcome: { en: "Welcome to BDLaws Offline", bn: "বিডি লজ অফলাইনে স্বাগতম" },
-  lawsOfBD: { en: "Laws of BD", bn: "বাংলাদেশের আইন" },
+  lawsOfBD: { en: "Laws of Bangladesh", bn: "বাংলাদেশের আইনসমূহ" },
   downloadingDesc: { en: "Download the Bangladesh Law Database to get started.", bn: "শুরু করতে বাংলাদেশ আইন ডাটাবেস ডাউনলোড করুন।" },
   downloadingState: { en: "Downloading law database...", bn: "আইন ডাটাবেস ডাউনলোড হচ্ছে..." },
   databaseReady: { en: "Database ready! All laws are now available offline.", bn: "ডাটাবেস প্রস্তুত! সমস্ত আইন এখন অফলাইনে উপলব্ধ।" },
@@ -123,7 +123,7 @@ export const translations: Translations = {
   finishingUp: { en: "Finishing up...", bn: "শেষ করা হচ্ছে..." },
   ready: { en: "Ready to use!", bn: "ব্যবহারের জন্য প্রস্তুত!" },
   downloadSize: { en: "(~60MB, may take a few moments)", bn: "(~৬০MB, কিছুটা সময় নিতে পারে)" },
-  
+
   // Toast
   dismiss: { en: "Dismiss", bn: "বাতিল করুন" }
 };

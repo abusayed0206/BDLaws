@@ -1,0 +1,23 @@
+Privacy Policy for BDLaws (বাংলাদেশের আইনসমূহ)
+
+1. Introduction
+BDLaws is designed as an "offline-first" application to provide access to the laws of Bangladesh. We prioritize your privacy and data security.
+
+2. Data Collection & Telemetry
+- BDLaws does NOT collect, store, or transmit any personal information, usage analytics, or telemetry data to the developer.
+- Your reading history, search queries, and settings remain strictly local on your device.
+
+3. Artificial Intelligence (AI) Features
+- The app offers an AI-assisted feature to help you understand legal texts. This works by opening your preferred web-based AI assistant (such as ChatGPT, Claude,Gemini, etc.) in your browser with a pre-filled prompt based on the law you are reading.
+- BDLaws itself does not send any data to any AI service. The interaction happens entirely between you and the AI service you choose to use in your browser.
+- Please review your chosen AI provider's privacy policy to understand how they handle your data.
+
+4. Database Updates
+- BDLaws periodically checks a remote server (bdlit.sayed.app) to see if a newer version of the law database is available.
+- These requests only transmit standard web request information (such as your IP address and user agent) to the server hosting the database file. No personal data is included in these requests.
+
+5. Changes to this Policy
+We may update this Privacy Policy from time to time. Since the app does not collect personal data, any changes will primarily reflect new features or functionality.
+
+Contact:
+For any privacy-related concerns, please contact the developer at abusayed.dev.

@@ -26,8 +26,7 @@ pub async fn check_for_update(app: AppHandle, manual: bool) -> Result<(), String
         return Ok(());
     }
 
-    let conn = rusqlite::Connection::open(&db_path)
-        .map_err(|e| format!("DB error: {}", e))?;
+    let conn = rusqlite::Connection::open(&db_path).map_err(|e| format!("DB error: {}", e))?;
 
     let last_checked: Option<String> = conn
         .query_row(
