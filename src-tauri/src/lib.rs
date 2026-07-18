@@ -17,13 +17,6 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
-            use tauri::Manager;
-            if let Some(window) = app.get_webview_window("main") {
-                // Use the icon already embedded by tauri.conf.json at build time.
-                if let Some(icon) = app.default_window_icon() {
-                    let _ = window.set_icon(icon.clone());
-                }
-            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
