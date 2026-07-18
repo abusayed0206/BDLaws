@@ -43,12 +43,12 @@ export default function About() {
               {t("developerBio")}
             </p>
 
-            <div className="pt-2 flex flex-wrap justify-center gap-4 text-sm font-medium">
+            <div className="pt-4 flex flex-col items-center gap-3 w-full max-w-[200px] text-sm font-medium">
               <a 
                 href="https://sayed.page" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="text-[var(--text-tertiary)] hover:text-[var(--brand-green)] transition-colors"
+                className="w-full py-2 px-4 rounded-md border border-[var(--border)] bg-[var(--bg-surface-hover)] hover:border-[var(--brand-green)] hover:text-[var(--brand-green)] transition-all"
               >
                 Website
               </a>
@@ -56,7 +56,7 @@ export default function About() {
                 href="https://github.com/abusayed0206" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="text-[var(--text-tertiary)] hover:text-[var(--brand-green)] transition-colors"
+                className="w-full py-2 px-4 rounded-md border border-[var(--border)] bg-[var(--bg-surface-hover)] hover:border-[var(--brand-green)] hover:text-[var(--brand-green)] transition-all"
               >
                 GitHub
               </a>
@@ -64,7 +64,7 @@ export default function About() {
                 href="https://www.linkedin.com/in/abu-sayed-ce" 
                 target="_blank" 
                 rel="noopener noreferrer"
-                className="text-[var(--text-tertiary)] hover:text-[var(--brand-green)] transition-colors"
+                className="w-full py-2 px-4 rounded-md border border-[var(--border)] bg-[var(--bg-surface-hover)] hover:border-[var(--brand-green)] hover:text-[var(--brand-green)] transition-all"
               >
                 LinkedIn
               </a>
