@@ -4,12 +4,12 @@ import { useLanguage } from "../i18n/LanguageContext";
 export default function About() {
   const { t } = useLanguage();
   return (
-    <div className="min-h-full p-6 lg:p-10 flex flex-col items-center justify-center">
-      <div className="w-full max-w-2xl space-y-8">
+    <div className="min-h-full p-6 lg:p-10 flex flex-col items-center">
+      <div className="w-full max-w-2xl flex-1 flex flex-col">
         
         {/* App Info Section */}
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight mb-2">BDLaws</h1>
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm mb-auto">
+          <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight mb-2">BDLaws - {t("about")}</h1>
           <p className="text-[var(--text-secondary)] mb-4">
             v0.1.0 — {t("appSubtitle")}
           </p>
@@ -27,23 +27,23 @@ export default function About() {
         </div>
 
         {/* Developer Profile Section */}
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm flex flex-col sm:flex-row gap-6 items-center sm:items-start text-center sm:text-left">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm flex flex-col gap-6 items-center text-center my-auto">
           <img 
             src={avatar}
             alt="Abu Sayed" 
             className="w-32 h-32 rounded-lg object-cover shadow-sm ring-1 ring-[var(--border)] shrink-0"
           />
-          <div className="flex-1 space-y-3">
+          <div className="space-y-3 flex flex-col items-center w-full">
             <div>
               <h2 className="text-xl font-bold text-[var(--text-primary)]">Abu Sayed</h2>
               <p className="text-sm font-medium text-[var(--brand-green)] dark:text-emerald-400">{t("developerTitle")}</p>
             </div>
             
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed max-w-lg text-center">
               {t("developerBio")}
             </p>
 
-            <div className="pt-2 flex flex-wrap justify-center sm:justify-start gap-4 text-sm font-medium">
+            <div className="pt-2 flex flex-wrap justify-center gap-4 text-sm font-medium">
               <a 
                 href="https://sayed.page" 
                 target="_blank" 

@@ -23,7 +23,7 @@ export default function Sidebar({ activePage, onNavigate, isCollapsed, onToggleC
       <div className={`flex h-16 w-full items-center transition-all duration-300 ${isCollapsed ? "justify-center px-0" : "px-5"}`}>
         <button 
           onClick={() => onNavigate("home")}
-          className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)] rounded-lg transition-transform hover:scale-105"
+          className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)] rounded-lg"
           title="Go to Home"
         >
           {!isCollapsed ? (
