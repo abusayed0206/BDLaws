@@ -45,7 +45,7 @@ export default function About() {
 
             <div className="pt-4 flex flex-col items-center gap-3 w-full max-w-[200px] text-sm font-medium">
               <a 
-                href="https://sayed.page" 
+                href="https://sayed.dev" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="w-full py-2 px-4 rounded-md border border-[var(--border)] bg-[var(--bg-surface-hover)] hover:border-[var(--brand-green)] hover:text-[var(--brand-green)] transition-all"
