@@ -52,7 +52,9 @@ export async function checkApp({ js, shot }) {
   await until("English search", 20, has("Penal Code"));
   await until("no leftover markup in the results", 5, `!${leftovers}.test(document.querySelector("main").innerText)`);
   await shot("3-search");
-  await js(`window.wanted = ${all("result")}.find((r) => r.innerText.includes("Penal Code")).querySelector("span").innerText; ${all("result")}.find((r) => r.innerText.includes("Penal Code")).click()`);
+  const penalCode = `${all("result")}.find((r) => r.innerText.includes("Penal Code"))`;
+  await js(`(window.wanted = ${penalCode}.querySelector("span").innerText)`);
+  await js(`${penalCode}.click()`);
   await until("Penal Code opens", 30, `${lawText}?.querySelectorAll("section").length > 400`);
   await until("it opens at the section that was found", 10, `(() => {
     const heading = [...${lawText}.querySelectorAll("h2")].find((h) => h.innerText === wanted);

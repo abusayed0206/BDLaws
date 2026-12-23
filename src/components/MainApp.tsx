@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { onBackButtonPress } from "@tauri-apps/api/app";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import type { ActDetail as ActDetailType } from "../types";
@@ -21,6 +22,15 @@ interface Screen {
   sectionId?: number;
   /** Home shows a volume, a year or search results instead of its tabs. */
   inList?: boolean;
+}
+
+/** How many screens Back can still close. */
+function screensOpen(): number {
+  return history.state?.depth ?? 0;
+}
+
+function addToHistory(screen: Screen) {
+  history.pushState({ ...screen, depth: screensOpen() + 1 }, "");
 }
 
 export default function MainApp() {
@@ -75,13 +85,17 @@ export default function MainApp() {
   }
 
   function open(screen: Screen) {
-    history.pushState(screen, "");
+    addToHistory(screen);
     show(screen);
   }
 
   useEffect(() => {
     const onBack = (event: PopStateEvent) => show(event.state ?? { page: "home" });
     window.addEventListener("popstate", onBack);
+    // Android's WebView sometimes forgets screens that were opened quickly, and Back would close the app
+    if (/Android/i.test(navigator.userAgent)) {
+      onBackButtonPress(() => (screensOpen() > 0 ? history.back() : invoke("close_app"))).catch(console.error);
+    }
     return () => window.removeEventListener("popstate", onBack);
   }, []);
 
@@ -128,7 +142,7 @@ export default function MainApp() {
           <div className={page === "home" ? "block" : "hidden"}>
           <Home
             onSelectAct={handleSelectAct}
-            onOpenList={() => history.pushState({ page: "home", inList: true } satisfies Screen, "")}
+            onOpenList={() => addToHistory({ page: "home", inList: true })}
             navAction={navAction}
           />
         </div>

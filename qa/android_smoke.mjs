@@ -114,5 +114,11 @@ shot("5-settings");
 await press("nav-about");
 await until("About", 15, () => js("document.querySelector('main').innerText.includes('Abu Sayed')"));
 shot("5-about");
+back();
+back();
+await until("the list after leaving About and Settings", 15, () => js(listShown));
+back();
+await until("Back on the first screen closes the app", 15, () =>
+  !adb("shell", "dumpsys", "activity", "activities").toString().match(/topResumedActivity.*app\.sayed\.laws/));
 console.log("Android app works: download, search, reading, Back, settings and about");
 socket.close();
