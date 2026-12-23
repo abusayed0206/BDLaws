@@ -5,13 +5,14 @@ name: F-Droid
 # Runs only by hand.
 
 on:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: fdroid-${{ github.workflow }}-${{ github.ref }}
+  group: fdroid-build-${{ github.ref }}
   cancel-in-progress: true
 
 env:

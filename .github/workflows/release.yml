@@ -10,6 +10,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      fdroid:
+        description: Also build twice the way F-Droid does (slow)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -375,6 +380,11 @@ jobs:
         with:
           name: screenshots-android
           path: screenshots
+
+  fdroid:
+    if: inputs.fdroid
+    needs: version
+    uses: ./.github/workflows/fdroid.yml
 
   publish:
     if: github.event_name == 'push'

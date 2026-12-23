@@ -14,7 +14,7 @@ The texts come from the public [Bangladesh Legal Database](http://bdlaws.minlaw.
 | Bornomala, Bornopata | Codepotro | SIL Open Font License 1.0 |
 | Ekush | Codepotro | SIL Open Font License 1.1 |
 | Bangla | see the font file | GNU General Public License |
-| BCC Purno Black | Bangladesh Computer Council | Free to use, according to the app's author. The font file states no licence. |
+| BCC Purno Black | Bangladesh Computer Council | [Licence](https://purno.app/font): free for personal and commercial use, in apps and on websites. Changing or redistributing the font is not allowed. |
 
 ## Logos
 
