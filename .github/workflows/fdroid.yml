@@ -100,7 +100,7 @@ jobs:
           # Maven Central sometimes answers "too many requests"
           for wait in 120 240 0; do
             # fdroidserver removes sudo during every build
-            command -v sudo > /dev/null || apt-get -qqy install sudo
+            apt-get -qqy install sudo
             sudo --preserve-env --user vagrant env HOME="$home" \
               PATH="$fdroidserver:$(sudo --user vagrant -i printenv PATH)" \
               PYTHONPATH="$fdroidserver:$fdroidserver/examples" PYTHONUNBUFFERED=true \
