@@ -123,6 +123,7 @@ jobs:
           chmod +x out/*.AppImage
           xvfb-run -a node qa/linux_smoke.mjs out/*.AppImage appimage
       - uses: actions/upload-artifact@v7
+        if: '!cancelled()' # also when a test failed, to look into it
         with:
           name: package-linux-${{ matrix.arch }}
           path: out/*

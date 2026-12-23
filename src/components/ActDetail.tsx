@@ -155,9 +155,9 @@ export default function ActDetail({ act, volumeTitle: propsVolumeTitle, sectionI
         </div>
       </header>
 
-      <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
+      <div className="min-[60rem]:grid min-[60rem]:grid-cols-[15rem_minmax(0,1fr)] min-[60rem]:gap-10">
         {contents.length > 2 && <Contents sections={contents} />}
-        <div data-test="law-text" className="max-w-[70ch] py-6 lg:col-start-2">
+        <div data-test="law-text" className="max-w-[70ch] py-6 min-[60rem]:col-start-2">
           {sections.map((section) => (
             <section key={section.id} id={`section-${section.id}`} className="law-section pb-7">
               {section.heading && <h2 className="mb-1.5 text-lg font-semibold leading-snug text-[var(--text-primary)]">{section.heading}</h2>}
@@ -184,7 +184,7 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 /** The table of contents: folded away on phones, beside the text on wide windows. */
 function Contents({ sections }: { sections: { id: number; heading: string | null }[] }) {
   const { t } = useLanguage();
-  const [open, setOpen] = useState(() => matchMedia("(min-width: 64rem)").matches);
+  const [open, setOpen] = useState(() => matchMedia("(min-width: 60rem)").matches);
   const [filter, setFilter] = useState("");
   const shown = sections.filter((section) => section.heading!.toLowerCase().includes(filter.trim().toLowerCase()));
 
@@ -193,7 +193,7 @@ function Contents({ sections }: { sections: { id: number; heading: string | null
       data-test="contents"
       open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
-      className="border-b border-[var(--border)] lg:sticky lg:top-0 lg:max-h-screen lg:self-start lg:overflow-y-auto lg:border-b-0 lg:py-4"
+      className="border-b border-[var(--border)] min-[60rem]:sticky min-[60rem]:top-0 min-[60rem]:max-h-screen min-[60rem]:self-start min-[60rem]:overflow-y-auto min-[60rem]:border-b-0 min-[60rem]:py-4"
     >
       <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-[var(--text-primary)]">
         {t("contents", { count: sections.length })}
@@ -208,12 +208,12 @@ function Contents({ sections }: { sections: { id: number; heading: string | null
           className="field mb-2"
         />
       )}
-      <ol className="pb-3 max-lg:max-h-[50vh] max-lg:overflow-y-auto">
+      <ol className="pb-3 max-[60rem]:max-h-[50vh] max-[60rem]:overflow-y-auto">
         {shown.map((section) => (
           <li key={section.id}>
             <button
               onClick={() => {
-                if (!matchMedia("(min-width: 64rem)").matches) setOpen(false);
+                if (!matchMedia("(min-width: 60rem)").matches) setOpen(false);
                 setTimeout(() => jumpTo(section.id));
               }}
               className="min-h-10 w-full py-1.5 text-left text-sm leading-snug text-[var(--text-secondary)] hover:text-[var(--brand-green)]"

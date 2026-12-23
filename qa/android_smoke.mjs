@@ -88,7 +88,7 @@ await press("search-button");
 await until("search results", 30, () => js(`${visible("result")}.length > 0`));
 shot("3-search");
 await press("result");
-await until("the law of a result", 30, () => js(`document.querySelector('[data-test="law-text"]')?.innerText.length > 300`));
+await until("the law of a result", 30, () => js(`document.querySelector('[data-test="law-text"]')?.textContent.length > 300`));
 await sleep(1000);
 shot("4-law-section");
 back();
@@ -98,7 +98,7 @@ await until("the list after Back from search", 15, () => js(listShown));
 if (!running()) throw new Error("Back from search closed the app");
 
 await press("law");
-await until("an open law", 30, () => js(`document.querySelector('[data-test="law-text"]')?.innerText.length > 300`));
+await until("an open law", 30, () => js(`document.querySelector('[data-test="law-text"]')?.textContent.length > 300`));
 await sleep(1000);
 shot("4-law");
 await press("ask-ai");

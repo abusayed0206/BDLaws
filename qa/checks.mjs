@@ -80,7 +80,7 @@ export async function checkApp({ js, shot }) {
   await js(click("tab-chronological"));
   await until("list again", 15, listShown);
   await js(click("law"));
-  await until("a law opens", 30, `${lawText}?.innerText.length > 300`);
+  await until("a law opens", 30, `${lawText}?.textContent.length > 300`);
   await sleep(500);
   await shot("4-law");
   await js("history.back()");
