@@ -137,14 +137,17 @@ jobs:
           path: out
       - run: |
           sudo apt-get update -q
-          sudo apt-get install -qy webkit2gtk-driver xvfb
+          sudo apt-get install -qy webkit2gtk-driver xvfb imagemagick
           chmod +x out/*.AppImage
       # Before the deb, whose dependencies would hide anything missing from the AppImage.
-      - run: xvfb-run -a node qa/linux_smoke.mjs out/*.AppImage appimage
+      - run: |
+          xvfb-run -a -s '-screen 0 1280x800x24' bash qa/linux_window.sh out/*.AppImage window-appimage.png
+          xvfb-run -a node qa/linux_smoke.mjs out/*.AppImage appimage
       - if: '!cancelled()'
         run: |
           rm -rf ~/.local/share/abusayed.dev.BDLaws
           sudo apt-get install -qy ./out/*.deb
+          xvfb-run -a -s '-screen 0 1280x800x24' bash qa/linux_window.sh /usr/bin/bdlaws window-deb.png
           xvfb-run -a node qa/linux_smoke.mjs /usr/bin/bdlaws deb
           sudo apt-get remove -qy laws-of-bangladesh
           test ! -e /usr/bin/bdlaws

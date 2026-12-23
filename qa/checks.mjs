@@ -51,6 +51,11 @@ export async function checkApp({ js, shot }) {
   await search("punishment for theft");
   await until("English search", 20, has("Penal Code"));
   await shot("3-search");
+  await js(click(`[...document.querySelectorAll("main button")].find((b) => b.offsetParent && b.innerText.includes("Penal Code"))`));
+  await until("Penal Code opens", 30, `document.querySelector("main").lastElementChild.innerText.length > 100000`);
+  await until("no leftover markup in the text", 5, String.raw`!/\d\\[.)]|^#+ /m.test(document.querySelector("main").lastElementChild.innerText)`);
+  await js("history.back()");
+  await until("Back returns to the search", 10, has("ব্রাউজে ফিরে যান"));
   await js("history.back()");
   await until("Back closes the search", 10, `${listShown} && !${has("ব্রাউজে ফিরে যান")}`);
 
@@ -87,6 +92,7 @@ export async function checkApp({ js, shot }) {
   await js(click(`document.querySelectorAll("aside .border-t button")[1]`));
   await js(click(`document.querySelectorAll("aside .border-t button")[0]`));
   await until("dark theme and English", 10, darkEnglish);
+  await sleep(1000); // colours fade over
   await shot("6-dark-english");
 }
 

@@ -22,6 +22,10 @@ export default function LinkifiedText({ text, onActClick }: LinkifiedTextProps) 
     
     // Support basic markdown bolding
     processed = processed.replace(BOLD_REGEX, '<strong>$1</strong>');
+
+    // Chapter headings (## Chapter I) and escaped characters (1\\.) are also markdown
+    processed = processed.replace(/^#{1,6} +(.+)$/gm, '<strong class="text-[var(--text-primary)]">$1</strong>');
+    processed = processed.replace(/\\([\\`*_{}[\]()#+\-.!>~|])/g, "$1");
     
     return processed;
   }, [text]);

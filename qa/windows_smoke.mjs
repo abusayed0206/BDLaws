@@ -1,7 +1,7 @@
 // Drives the installed Windows app through WebView2's DevTools connection.
 // Usage: node qa/windows_smoke.mjs <LawsofBangladesh.exe> <screenshot prefix>
 // EXPECT_UPDATE=1 starts from an old database that is already in place.
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { once } from "node:events";
 import { writeFileSync } from "node:fs";
 import { checkApp, checkRestart } from "./checks.mjs";
@@ -19,7 +19,11 @@ async function open() {
     const pages = await fetch("http://127.0.0.1:9333/json").then((r) => r.json()).catch(() => []);
     target = pages.find((page) => page.type === "page");
   }
-  if (!target) throw new Error("The app shows no page");
+  if (!target) {
+    const info = "Get-CimInstance Win32_Process -Filter \"name='msedgewebview2.exe' or name='LawsofBangladesh.exe'\" | ForEach-Object { $_.ProcessId; $_.CommandLine }; Get-NetTCPConnection -State Listen -LocalPort 9333 -ErrorAction SilentlyContinue | Out-String";
+    console.log(execFileSync("powershell", ["-NoProfile", "-Command", info]).toString().slice(0, 4000));
+    throw new Error("The app shows no page");
+  }
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await once(socket, "open");
   let id = 0;
