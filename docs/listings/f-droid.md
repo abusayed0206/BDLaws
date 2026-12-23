@@ -11,7 +11,7 @@ Rules checked on 23 December 2026: [inclusion policy](https://f-droid.org/docs/I
 
 ## Labels F-Droid shows
 
-- NonFreeAssets: BCC Purno. We use it inside the app, which its [licence](https://purno.app/font) allows. F-Droid asks that fonts may be redistributed, so a reviewer may ask about it.
+- NonFreeAssets: BCC Purno. It is free to use, also in apps ([licence](https://purno.app/font)). F-Droid uses this label for every asset whose licence does not allow changes.
 - NonFreeNet: the optional ChatGPT, Claude and Perplexity buttons.
 - TetheredNet: the laws come only from bdlit.sayed.app.
 
@@ -23,5 +23,13 @@ Rules checked on 23 December 2026: [inclusion policy](https://f-droid.org/docs/I
 - [x] Move the repository to `lawsofbangladesh/apps`
 - [ ] Release the tag, with the APK attached
 - [ ] In the merge request, replace `commit: v0.2.0` with the full commit hash, and use LF line endings
-- [ ] Development in public for six months. The repository was created on 16 July 2026 but opened only in December 2026. Name the exceptions in the merge request: the app already has users on the Microsoft Store, and the author maintains other apps.
+- [ ] After the Quran app is accepted: open the merge request, and mention the history below
 - [ ] Open the merge request in `fdroid/fdroiddata` from a public fork and an unprotected branch, one app per request
+
+## History to mention in the merge request
+
+F-Droid asks for six months of public development, or an exception such as proven users or other apps by the same author.
+
+- Website and its public repository: since 15 July 2025, https://github.com/lawsofbangladesh/laws
+- Windows app in the Microsoft Store: since 18 July 2026, https://apps.microsoft.com/detail/9PN0C9GTFFCK (six months on 18 January 2027)
+- App source code: written since 16 July 2026, public since December 2026

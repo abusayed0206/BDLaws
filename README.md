@@ -2,11 +2,21 @@
 
 Search and read more than 1,600 laws of Bangladesh in Bangla and English, without internet. Free, with no ads, no account and no tracking.
 
-- **Get the app:** [laws.sayed.app/app](https://laws.sayed.app/app)
 - **Read online:** [laws.sayed.app](https://laws.sayed.app)
 - **Privacy policy:** [laws.sayed.app/privacy](https://laws.sayed.app/privacy)
 - **Author:** Abu Sayed, [sayed.app](https://sayed.app)
 - **Help:** [hello@sayed.app](mailto:hello@sayed.app)
+
+## Get the app
+
+| Device | Download |
+|---|---|
+| Windows 10 and 11 | [Microsoft Store](https://apps.microsoft.com/detail/9PN0C9GTFFCK) |
+| Windows installer (`.exe`) | [GitHub releases](https://github.com/lawsofbangladesh/apps/releases/latest), from version 0.2 |
+| Android (`.apk`) | [GitHub releases](https://github.com/lawsofbangladesh/apps/releases/latest), from version 0.2 |
+| Linux (`.deb`, `.rpm`, `.AppImage`) and macOS (`.dmg`) | [GitHub releases](https://github.com/lawsofbangladesh/apps/releases/latest), from version 0.2 |
+| Google Play | Coming soon |
+| F-Droid | Coming soon |
 
 ## Features
 
@@ -66,4 +76,4 @@ This app is independent and not affiliated with the Government of Bangladesh.
 
 ## License
 
-[MIT](LICENSE) for the code; see [NOTICE.md](NOTICE.md) for fonts and logos. The law content is from [laws.sayed.app](https://laws.sayed.app)
+[MIT](LICENSE) for the code; see [NOTICE.md](NOTICE.md) for the fonts. The law content is from [laws.sayed.app](https://laws.sayed.app)

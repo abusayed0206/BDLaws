@@ -30,7 +30,7 @@ mkdirSync(out, { recursive: true });
 // A slow emulator shows "Pixel Launcher isn't responding" over the app
 adb("shell", "settings", "put", "global", "hide_error_dialogs", "1");
 adb("install", "-r", apk);
-adb("shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1");
+adb("shell", "am", "start", "-W", "-n", `${APP}/.MainActivity`);
 
 const pid = await until("the app process", 30, running);
 adb("forward", "tcp:9222", `localabstract:webview_devtools_remote_${pid}`);

@@ -94,12 +94,17 @@ jobs:
           sed -E "/^Binaries:/,+1d; /^AllowedAPKSigningKeys:/d; s/^(    commit: ).*/\1$commit/" "docs/fdroid/$APP_ID.yml" > "$home/metadata/$APP_ID.yml"
           chown -R vagrant "$home" /srv/app.git
           cd "$home"
-          sudo --preserve-env --user vagrant env HOME="$home" \
-            PATH="$fdroidserver:$(sudo --user vagrant -i printenv PATH)" \
-            PYTHONPATH="$fdroidserver:$fdroidserver/examples" PYTHONUNBUFFERED=true \
-            GRADLE_USER_HOME="$home/.gradle" \
-            env --unset=CI --unset=GITHUB_ACTIONS \
-            fdroid build --verbose --test --refresh-scanner --on-server --no-tarball "$APP_ID:${{ matrix.versionCode }}"
+          # Maven Central sometimes answers "too many requests"
+          for wait in 120 240 0; do
+            sudo --preserve-env --user vagrant env HOME="$home" \
+              PATH="$fdroidserver:$(sudo --user vagrant -i printenv PATH)" \
+              PYTHONPATH="$fdroidserver:$fdroidserver/examples" PYTHONUNBUFFERED=true \
+              GRADLE_USER_HOME="$home/.gradle" \
+              env --unset=CI --unset=GITHUB_ACTIONS \
+              fdroid build --verbose --test --refresh-scanner --on-server --no-tarball "$APP_ID:${{ matrix.versionCode }}" || true
+            if compgen -G "tmp/*.apk" > /dev/null; then break; fi
+            sleep "$wait"
+          done
           mkdir -p "$GITHUB_WORKSPACE/out" && cp tmp/*.apk "$GITHUB_WORKSPACE/out/"
       - name: Check the APK
         shell: bash

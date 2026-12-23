@@ -6,7 +6,7 @@ Rule: no full build or test run until every item under "App" and "Listings" is d
 - [x] 1. About page, all versions: no photo, no long description. Name, one short non-academic line, sayed.app, the app's GitHub repository and the laws website.
 - [x] 2. Phone bar: Home in the middle, the other buttons rearranged around it.
 - [x] 3. Settings, all versions: how to connect an AI assistant (MCP), with buttons to copy.
-- [x] 4. "Ask AI" menu: the real logos of ChatGPT, Claude and Perplexity.
+- [x] 4. "Ask AI" menu: plain names. The company logos were removed on 23 December 2026, because they are trademarks.
 - [x] 5. App ID `app.sayed.laws` everywhere except the Microsoft Store package, which must stay `abusayed.dev.BDLaws`.
 - [x] 5a. New interface: lists like a printed index, a table of contents in every law, search results that open at the right section, text sizes, readable colours in both themes.
 - [x] 5b. Author site sayed.app and help address hello@sayed.app everywhere. No em dashes.

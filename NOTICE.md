@@ -15,7 +15,3 @@ The texts come from the public [Bangladesh Legal Database](http://bdlaws.minlaw.
 | Ekush | Codepotro | SIL Open Font License 1.1 |
 | Bangla | see the font file | GNU General Public License |
 | BCC Purno Black | Bangladesh Computer Council | [Licence](https://purno.app/font): free for personal and commercial use, in apps and on websites. Changing or redistributing the font is not allowed. |
-
-## Logos
-
-The ChatGPT, Claude and Perplexity logos belong to their owners and only mark the links to those services. The drawings come from [Simple Icons](https://simpleicons.org) (CC0).
