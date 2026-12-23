@@ -1,4 +1,5 @@
 import avatar from "../assets/sayed.avif";
+import { version } from "../../package.json";
 import { useLanguage } from "../i18n/LanguageContext";
 
 export default function About() {
@@ -11,7 +12,7 @@ export default function About() {
         <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm mb-auto">
           <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight mb-2">BDLaws - {t("about")}</h1>
           <p className="text-[var(--text-secondary)] mb-4">
-            v0.1.0 — {t("appSubtitle")}
+            v{version} — {t("appSubtitle")}
           </p>
           <p className="text-sm text-[var(--text-tertiary)]">
             {t("lawsSourcedFrom")}

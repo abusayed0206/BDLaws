@@ -52,7 +52,7 @@ export interface SearchResult {
 }
 
 export interface UpdateStatus {
-  status: "checking" | "downloading" | "parsing" | "up_to_date" | "updated" | "error";
+  status: "checking" | "downloading" | "up_to_date" | "updated" | "error";
   message: string;
 }
 

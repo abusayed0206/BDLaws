@@ -1,0 +1,10 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "identifier": "dev.abusayed.laws",
+  "productName": "Laws of Bangladesh",
+  "bundle": {
+    "android": {
+      "versionCode": 2000
+    }
+  }
+}

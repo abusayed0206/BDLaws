@@ -4,6 +4,9 @@ import { listen, UnlistenFn } from "@tauri-apps/api/event";
 import type { UpdateStatus } from "../types";
 import { useLanguage } from "../i18n/LanguageContext";
 
+// Android apps cannot write to the shared Downloads folder directly.
+const canExport = !/Android/i.test(navigator.userAgent);
+
 export default function Settings() {
   const { t, n } = useLanguage();
   const [updateState, setUpdateState] = useState<UpdateStatus | null>(null);
@@ -11,8 +14,6 @@ export default function Settings() {
   const unlistenRef = useRef<UnlistenFn | null>(null);
   const [downloadedBytes, setDownloadedBytes] = useState(0);
   const [totalBytes, setTotalBytes] = useState<number | null>(null);
-  const [actsParsed, setActsParsed] = useState(0);
-  const [totalActs, setTotalActs] = useState(0);
   const [fontPref, setFontPref] = useState(() => localStorage.getItem("fontPreference") || "Kalpurush");
 
   useEffect(() => {
@@ -25,7 +26,9 @@ export default function Settings() {
 
   async function handleUpdate() {
     setLoading(true);
-    setUpdateState(null);
+    setDownloadedBytes(0);
+    setTotalBytes(null);
+    setUpdateState({ status: "checking", message: t("checkingForUpdates") });
 
     if (unlistenRef.current) {
       unlistenRef.current();
@@ -33,33 +36,22 @@ export default function Settings() {
     }
 
     try {
-      const unlistenStatus = await listen<UpdateStatus>("update-status", (event) => {
-        setUpdateState(event.payload);
-      });
-
-      const unlistenDownload = await listen<{
+      unlistenRef.current = await listen<{
         downloaded_bytes: number;
         total_bytes: number | null;
       }>("download-progress", (event) => {
         setDownloadedBytes(event.payload.downloaded_bytes);
         setTotalBytes(event.payload.total_bytes);
+        setUpdateState({ status: "downloading", message: t("downloadingState") });
       });
 
-      const unlistenParse = await listen<{
-        acts_parsed: number;
-        total_acts: number;
-      }>("parse-progress", (event) => {
-        setActsParsed(event.payload.acts_parsed);
-        setTotalActs(event.payload.total_acts);
+      const status = await invoke<"up_to_date" | "updated">("perform_update");
+      unlistenRef.current(); // a late progress event must not replace the result
+      unlistenRef.current = null;
+      setUpdateState({
+        status,
+        message: t(status === "updated" ? "databaseUpdateSuccess" : "databaseUpToDate"),
       });
-
-      unlistenRef.current = () => {
-        unlistenStatus();
-        unlistenDownload();
-        unlistenParse();
-      };
-
-      await invoke("perform_update");
     } catch (err) {
       setUpdateState({
         status: "error",
@@ -175,22 +167,6 @@ export default function Settings() {
                   </p>
                 </div>
               )}
-              {updateState.status === "parsing" && (
-                <div className="space-y-2">
-                  <p>{updateState.message}</p>
-                  <div className="h-2 rounded-full bg-[var(--border)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[var(--brand-green)] transition-all duration-300"
-                      style={{
-                        width: `${progressPercent(actsParsed, totalActs)}%`,
-                      }}
-                    />
-                  </div>
-                  <p className="text-xs text-[var(--text-tertiary)]">
-                    {t("parsingActs", { parsed: actsParsed, total: totalActs || "?" })}
-                  </p>
-                </div>
-              )}
               {(updateState.status === "up_to_date" ||
                 updateState.status === "updated" ||
                 updateState.status === "error" ||
@@ -217,12 +193,14 @@ export default function Settings() {
           <p className="text-sm text-[var(--text-secondary)] mb-4">
             {t("databaseStatusDesc")}
           </p>
-          <button
-            onClick={handleExportDb}
-            className="rounded-lg border border-[var(--border)] bg-[var(--bg-page)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--brand-green-light)] hover:text-[var(--text-on-green-light)] hover:border-[var(--brand-green)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
-          >
-            {t("exportSQLite")}
-          </button>
+          {canExport && (
+            <button
+              onClick={handleExportDb}
+              className="rounded-lg border border-[var(--border)] bg-[var(--bg-page)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--brand-green-light)] hover:text-[var(--text-on-green-light)] hover:border-[var(--brand-green)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
+            >
+              {t("exportSQLite")}
+            </button>
+          )}
         </div>
       </div>
     </div>

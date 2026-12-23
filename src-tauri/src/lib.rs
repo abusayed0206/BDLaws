@@ -3,7 +3,6 @@ mod db;
 mod download;
 mod queries;
 mod secrets;
-mod update;
 mod updater;
 
 // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
@@ -29,14 +28,13 @@ pub fn run() {
             queries::list_acts_by_volume,
             queries::list_acts_by_year,
             queries::list_years,
-            update::perform_update,
             secrets::save_api_key,
             secrets::get_api_key,
             secrets::delete_api_key,
             secrets::has_api_key,
             ai::ask_ai,
             updater::check_for_update,
-            updater::notify_update_available,
+            updater::perform_update,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

@@ -33,7 +33,7 @@ export default function MainApp() {
 
   useEffect(() => {
     // Check for updates on mount
-    invoke("check_for_update", { manual: false }).catch(console.error);
+    invoke("check_for_update").catch(console.error);
 
     // Listen for toast events
     const unlisten = listen<{
@@ -46,15 +46,12 @@ export default function MainApp() {
       
       if (title === "Database Update") {
         title = t("databaseUpdateTitle");
-        const sizeMatch = message.match(/An updated database may be available \((\d+) MB\)/);
+        const sizeMatch = message.match(/An updated database is available \((\d+) MB\)/);
         if (sizeMatch) {
           message = t("updateAvailableSize", { size: sizeMatch[1] });
         } else {
           message = t("updateAvailable");
         }
-      } else if (title === "Database Update Available") {
-        title = t("databaseUpdateAvailableTitle");
-        message = t("updateAvailableManual");
       }
       
       setToast({ ...e.payload, title, message });

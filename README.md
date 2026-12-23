@@ -66,9 +66,36 @@ raw_export/       # Downloaded llms-full.txt (69 MB)
 - Publisher Display Name: `abusayed.dev`
 - Store URL: https://apps.microsoft.com/detail/9PN0C9GTFFCK
 
+## Releasing
+
+1. Set the same version in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and `src-tauri/Cargo.lock`, and the matching `versionCode` in `src-tauri/tauri.android.conf.json` (1.2.3 is 1002003). `node scripts/check-version.mjs` checks them.
+2. Optional: run the **Release** workflow by hand. It builds and tries every package without publishing.
+3. Push a tag such as `v0.2.0`. The workflow publishes one GitHub Release:
+
+| Platform | Files |
+|---|---|
+| Windows x64 | NSIS installer, `.msixbundle` for the Store |
+| Linux x64 and arm64 | `.deb`, `.rpm`, `.AppImage` |
+| macOS | one `.dmg` for Apple Silicon, one for Intel |
+| Android | signed `.apk`, `.aab` for Google Play |
+
+4. Upload the `.msixbundle` in Partner Center (listing text is in `info.txt`) and the `.aab` in Play Console.
+
+### Android signing
+
+The workflow needs three repository secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD` and `ANDROID_KEY_ALIAS`. Without them a tagged release stops.
+
+Use one key everywhere. In Play App Signing, choose to provide your own app signing key **before the first open test or production release**. Otherwise Google creates a different key, and people cannot switch between the Play version and the APK without uninstalling. Keep an offline backup of the key: it cannot be replaced for people who installed the APK.
+
+### Opening the macOS app
+
+The app is not notarized by Apple. Try to open it once, then go to **System Settings > Privacy & Security** and choose **Open Anyway**.
+
 ## Source Data
 
-The app downloads `https://laws.sayed.app/llms-full.txt` (~69 MB, 348k lines) containing all Bangladeshi acts from 1799 to 2026, in both Bengali and English.
+The app downloads a ready-made SQLite database from `https://bdlit.sayed.app/laws.sqlite.gz` (about 42 MB, 195 MB unpacked). It is built weekly from the official [Bangladesh Legal Database](http://bdlaws.minlaw.gov.bd/). Once a day the app checks whether the file has changed and offers the update; it never downloads one by itself.
+
+This app is independent and not affiliated with the Government of Bangladesh.
 
 ## License
 

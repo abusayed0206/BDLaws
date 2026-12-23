@@ -56,7 +56,7 @@ pub async fn download_laws(app: AppHandle) -> Result<String, String> {
     // 3. Perform the GET request
     // -----------------------------------------------------------------
     let mut response = client
-        .get("https://bdlit.sayed.app/laws.sqlite.gz")
+        .get(crate::updater::DB_URL)
         .send()
         .await
         .map_err(|e| {
@@ -83,6 +83,7 @@ pub async fn download_laws(app: AppHandle) -> Result<String, String> {
     // 5. Determine total file size (if the server provides it)
     // -----------------------------------------------------------------
     let total_bytes: Option<u64> = response.content_length().filter(|&len| len > 0);
+    let etag = crate::updater::header(&response, "etag").unwrap_or_default();
 
     // -----------------------------------------------------------------
     // 6. Stream response body to disk, emitting progress after each chunk
@@ -179,6 +180,13 @@ pub async fn download_laws(app: AppHandle) -> Result<String, String> {
             rusqlite::params![hash],
         )
         .map_err(|e| format!("Failed to store source hash: {}", e))?;
+
+        // Lets the update check tell whether the server has a different file
+        conn.execute(
+            "INSERT OR REPLACE INTO meta (key, value) VALUES (?1, ?2)",
+            rusqlite::params![crate::updater::ETAG_KEY, etag],
+        )
+        .map_err(|e| format!("Failed to store ETag: {}", e))?;
 
         // Store last_synced_at timestamp
         let now_secs = std::time::SystemTime::now()
