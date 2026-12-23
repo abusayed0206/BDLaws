@@ -2,9 +2,12 @@ name: F-Droid
 
 # Builds docs/fdroid/app.sayed.laws.yml twice, the way F-Droid does, from this commit instead of a
 # release tag. F-Droid can publish our own signed APK only if both builds are identical.
-# Runs only by hand.
+# Runs when the recipe changes, and as part of a release or a trial with F-Droid builds.
 
 on:
+  push:
+    branches-ignore: [main]
+    paths: [docs/fdroid/**, .github/workflows/fdroid.yml]
   workflow_call:
   workflow_dispatch:
 

@@ -31,8 +31,7 @@ Builds:
     commit: v0.2.0
     sudo:
       - apt-get update
-      - apt-get install -y build-essential pkg-config libssl-dev nodejs npm rustup
-        openjdk-21-jdk-headless
+      - apt-get install -y build-essential npm rustup
     output: 
       src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
     prebuild:
