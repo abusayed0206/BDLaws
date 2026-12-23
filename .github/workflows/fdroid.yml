@@ -129,5 +129,7 @@ jobs:
         with:
           pattern: fdroid-*
       - run: |
-          sha256sum fdroid-*/out/*.apk
-          cmp fdroid-first-*/out/*.apk fdroid-second-*/out/*.apk
+          mapfile -t apks < <(find . -name '*.apk' | sort)
+          sha256sum "${apks[@]}"
+          [ "${#apks[@]}" = 2 ]
+          cmp "${apks[@]}"

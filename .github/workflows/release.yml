@@ -312,6 +312,9 @@ jobs:
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --print-certs out/*.apk
           jarsigner -keystore "$key" -storepass:env PASSWORD -keypass:env PASSWORD out/*.aab "$ALIAS"
           jarsigner -verify out/*.aab | grep 'jar verified'
+      # Releases get the APK from the android-apk job instead.
+      - if: github.event_name == 'push' || inputs.fdroid
+        run: rm out/*.apk
       - uses: actions/upload-artifact@v7
         with:
           name: package-android
@@ -383,13 +386,55 @@ jobs:
           path: screenshots
 
   fdroid:
-    if: inputs.fdroid
+    if: github.event_name == 'push' || inputs.fdroid
     needs: version
     uses: ./.github/workflows/fdroid.yml
 
+  # The public APK is the one F-Droid's own build produces, signed with our key. F-Droid can then
+  # publish this exact file, and people can switch between F-Droid, GitHub and Google Play.
+  android-apk:
+    needs: fdroid
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: fdroid-*
+          path: builds
+      - name: Sign one build and prove that the signature fits the other
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          : "${KEYSTORE:?Android signing secrets are missing}"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          first=$(find builds/fdroid-first-* -name '*.apk')
+          second=$(find builds/fdroid-second-* -name '*.apk')
+          apk="out/laws-of-bangladesh-$(jq -r .version src-tauri/tauri.conf.json).apk"
+          mkdir out
+          umask 077
+          key="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$key"
+          "$tools/zipalign" -c -P 16 4 "$first"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias "$ALIAS" --ks-pass env:PASSWORD --key-pass env:PASSWORD \
+            --v1-signing-enabled false --v4-signing-enabled false --alignment-preserved true --out "$apk" "$first"
+          expected=$(sed -n 's/^AllowedAPKSigningKeys: //p' docs/fdroid/app.sayed.laws.yml)
+          "$tools/apksigner" verify --print-certs "$apk" | grep "certificate SHA-256 digest: $expected"
+          pip install -q apksigcopier==1.1.1
+          apksigcopier copy "$apk" "$second" reproduced.apk
+          "$tools/apksigner" verify reproduced.apk
+          cmp "$apk" reproduced.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-android-apk
+          path: out/*.apk
+          if-no-files-found: error
+
   publish:
     if: github.event_name == 'push'
-    needs: [windows, linux, linux-test, macos, android, android-test]
+    needs: [windows, linux, linux-test, macos, android, android-test, android-apk]
     runs-on: ubuntu-latest
     permissions:
       contents: write
