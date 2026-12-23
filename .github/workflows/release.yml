@@ -40,6 +40,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+          cache-on-failure: true
       - run: npm ci
       - run: npm run tauri -- build --ci --target x86_64-pc-windows-msvc --bundles nsis
       - run: npm run msix:build -- --arch x64 --runner npm
@@ -52,6 +53,12 @@ jobs:
             throw "Expected one NSIS installer and one Store package, found $($nsis.Count) and $($store.Count)"
           }
           Start-Process $nsis[0].FullName -ArgumentList '/S' -Wait
+          # The runner is an administrator, where WebView2 may ignore the environment variable the test sets.
+          foreach ($root in 'HKCU:', 'HKLM:') {
+            $key = "$root\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+            New-Item $key -Force | Out-Null
+            New-ItemProperty $key -Name LawsofBangladesh.exe -Value '--remote-debugging-port=9333' -Force | Out-Null
+          }
           node qa/windows_smoke.mjs "$env:LOCALAPPDATA\Laws of Bangladesh\LawsofBangladesh.exe" windows
           if ($LASTEXITCODE) { exit 1 }
           New-Item -ItemType Directory out | Out-Null
@@ -88,6 +95,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+          cache-on-failure: true
       - run: |
           sudo apt-get update -q
           sudo apt-get install -qy libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils libfuse2 xvfb webkit2gtk-driver
@@ -180,6 +188,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+          cache-on-failure: true
       - run: npm ci
       # "-" signs without an Apple account; Apple Silicon refuses to run unsigned apps.
       - run: npm run tauri -- build --ci --bundles app,dmg
@@ -217,6 +226,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          cache-dependency-path: src-tauri/Cargo.lock
       - uses: android-actions/setup-android@v4.0.4
         with:
           packages: ''
@@ -226,6 +237,14 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+          cache-on-failure: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/${{ env.NDK }}
+            /usr/local/lib/android/sdk/platforms/android-37.0
+            /usr/local/lib/android/sdk/build-tools/37.0.0
+          key: android-sdk-37.0-${{ env.NDK }}
       - name: Install Android SDK and NDK
         run: |
           sdkmanager 'platforms;android-37.0' "build-tools;$BUILD_TOOLS" "ndk;$NDK"
@@ -235,7 +254,8 @@ jobs:
       - run: |
           npm run tauri -- android init --ci
           npm run tauri -- icon src-tauri/icons/icon.png
-          npm run tauri -- android build --apk --aab --target aarch64 armv7 --ci
+          # Maven sometimes answers "Too Many Requests"
+          npm run tauri -- android build --apk --aab --target aarch64 armv7 --ci || { sleep 90; npm run tauri -- android build --apk --aab --target aarch64 armv7 --ci; }
       - name: Collect and check the packages
         run: |
           mkdir out
@@ -304,6 +324,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          cache-dependency-path: src-tauri/Cargo.lock
       - uses: android-actions/setup-android@v4.0.4
         with:
           packages: ''
@@ -313,6 +335,14 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
+          cache-on-failure: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/${{ env.NDK }}
+            /usr/local/lib/android/sdk/platforms/android-37.0
+            /usr/local/lib/android/sdk/build-tools/37.0.0
+          key: android-sdk-37.0-${{ env.NDK }}
       - run: |
           sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' "ndk;$NDK"
           echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
@@ -320,7 +350,8 @@ jobs:
       - run: |
           npm run tauri -- android init --ci
           npm run tauri -- icon src-tauri/icons/icon.png
-          npm run tauri -- android build --debug --apk --target x86_64 --ci
+          # Maven sometimes answers "Too Many Requests"
+          npm run tauri -- android build --debug --apk --target x86_64 --ci || { sleep 90; npm run tauri -- android build --debug --apk --target x86_64 --ci; }
           cp "$(find src-tauri/gen/android/app/build/outputs/apk -name '*debug*.apk')" test.apk
       - name: Let the emulator use the hardware
         run: |

@@ -20,8 +20,10 @@ async function open() {
     target = pages.find((page) => page.type === "page");
   }
   if (!target) {
-    const info = "Get-CimInstance Win32_Process -Filter \"name='msedgewebview2.exe' or name='LawsofBangladesh.exe'\" | ForEach-Object { $_.ProcessId; $_.CommandLine }; Get-NetTCPConnection -State Listen -LocalPort 9333 -ErrorAction SilentlyContinue | Out-String";
-    console.log(execFileSync("powershell", ["-NoProfile", "-Command", info]).toString().slice(0, 4000));
+    const info = `Get-Process msedgewebview2, LawsofBangladesh -ErrorAction SilentlyContinue | ForEach-Object { '' + $_.Id + ' ' + $_.CommandLine }
+      Get-NetTCPConnection -State Listen -LocalPort 9333 -ErrorAction SilentlyContinue | Out-String`;
+    const encoded = Buffer.from(info, "utf16le").toString("base64");
+    console.log(execFileSync("pwsh", ["-NoProfile", "-EncodedCommand", encoded]).toString().slice(0, 5000));
     throw new Error("The app shows no page");
   }
   const socket = new WebSocket(target.webSocketDebuggerUrl);
