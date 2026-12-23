@@ -1,55 +1,51 @@
 import { version } from "../../package.json";
 import { useLanguage } from "../i18n/LanguageContext";
+import Panel from "./Panel";
 
 const LINKS = [
   { labelKey: "lawsWebsite", text: "laws.sayed.app", href: "https://laws.sayed.app" },
-  { labelKey: "sourceCode", text: "github.com/abusayed0206/BDLaws", href: "https://github.com/abusayed0206/BDLaws" },
+  { labelKey: "sourceCode", text: "github.com/lawsofbangladesh/apps", href: "https://github.com/lawsofbangladesh/apps" },
+  { labelKey: "privacyPolicy", text: "laws.sayed.app/privacy", href: "https://laws.sayed.app/privacy" },
+];
+
+const AUTHOR_LINKS = [
+  { labelKey: "authorWebsite", text: "sayed.app", href: "https://sayed.app" },
+  { labelKey: "help", text: "hello@sayed.app", href: "mailto:hello@sayed.app" },
 ];
 
 export default function About() {
-  const { t } = useLanguage();
+  const { t, n } = useLanguage();
   return (
-    <div className="min-h-full p-4 sm:p-6 lg:p-10">
-      <div className="mx-auto max-w-2xl space-y-6">
-        <section className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
-          <h1 className="mb-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">{t("lawsOfBD")}</h1>
-          <p className="mb-4 text-[var(--text-secondary)]">
-            v{version} — {t("appSubtitle")}
-          </p>
-          <dl className="space-y-3 text-sm">
-            {LINKS.map(({ labelKey, text, href }) => (
-              <div key={href}>
-                <dt className="text-[var(--text-secondary)]">{t(labelKey)}</dt>
-                <dd>
-                  <ExternalLink href={href}>{text}</ExternalLink>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-4 text-xs text-[var(--text-tertiary)]">{t("disclaimer")}</p>
-        </section>
+    <div className="page">
+      <h1 className="text-2xl font-semibold text-[var(--text-primary)]">{t("lawsOfBD")}</h1>
+      <p className="mt-1 mb-6 text-[var(--text-secondary)]">{t("appVersion", { version: n(version) })}</p>
 
-        <section className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)]">Abu Sayed</h2>
-          <p className="mb-3 text-sm text-[var(--text-secondary)]">{t("developerBio")}</p>
-          <p className="text-sm">
-            <ExternalLink href="https://sayed.app">sayed.app</ExternalLink>
-          </p>
-        </section>
-      </div>
+      <Panel title={t("aboutApp")} description={t("appSubtitle")}>
+        <Links links={LINKS} />
+        <p className="mt-5 text-sm text-[var(--text-tertiary)]">{t("disclaimer")}</p>
+      </Panel>
+
+      <Panel title="Abu Sayed" description={t("developerBio")}>
+        <Links links={AUTHOR_LINKS} />
+      </Panel>
     </div>
   );
 }
 
-function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
+function Links({ links }: { links: typeof LINKS }) {
+  const { t } = useLanguage();
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="break-all font-medium text-[var(--brand-green)] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
-    >
-      {children}
-    </a>
+    <dl className="space-y-3">
+      {links.map(({ labelKey, text, href }) => (
+        <div key={href} className="sm:flex">
+          <dt className="shrink-0 text-[var(--text-tertiary)] sm:w-48">{t(labelKey)}</dt>
+          <dd className="break-all">
+            <a href={href} target="_blank" rel="noopener noreferrer" className="link">
+              {text}
+            </a>
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }

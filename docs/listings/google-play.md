@@ -5,7 +5,7 @@ App ID `app.sayed.laws` (can never change after publishing). Texts and images ar
 | Field | Value |
 |---|---|
 | Category | Books & Reference |
-| Contact email | hello@sayed.page |
+| Contact email | hello@sayed.app |
 | Website | https://laws.sayed.app |
 | Privacy policy | https://laws.sayed.app/privacy |
 | Price | Free |
@@ -15,7 +15,7 @@ App ID `app.sayed.laws` (can never change after publishing). Texts and images ar
 - **App access:** everything is available without a login
 - **Government apps:** not made by or for a government. Name http://bdlaws.minlaw.gov.bd/ as the source of the information.
 - **Data safety:** no data collected and none shared. The app only downloads the database file over HTTPS.
-- **Target audience:** 18 and over
+- **Target audience:** 13 and over. Not directed at children.
 - **Content rating:** reference app; the law texts mention crimes, without pictures
 
 ## Images

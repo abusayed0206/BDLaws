@@ -8,6 +8,8 @@ Rule: no full build or test run until every item under "App" and "Listings" is d
 - [x] 3. Settings, all versions: how to connect an AI assistant (MCP), with buttons to copy.
 - [x] 4. "Ask AI" menu: the real logos of ChatGPT, Claude and Perplexity.
 - [x] 5. App ID `app.sayed.laws` everywhere except the Microsoft Store package, which must stay `abusayed.dev.BDLaws`.
+- [x] 5a. New interface: lists like a printed index, a table of contents in every law, search results that open at the right section, text sizes, readable colours in both themes.
+- [x] 5b. Author site sayed.app and help address hello@sayed.app everywhere. No em dashes.
 
 ## Website (laws.sayed.app)
 - [x] 6. Links to every version of the app. Ready in lawsofbangladesh/laws#10; merge when 0.2 is released. Google Play and F-Droid links go in once those stores have published the app.
@@ -22,5 +24,5 @@ Rule: no full build or test run until every item under "App" and "Listings" is d
 ## Then
 - [ ] 12. Full test on GitHub, WSL, Windows and the phone
 - [ ] 13. New screenshots for the three stores and the Google Play feature graphic, from the finished app
-- [ ] 14. Move the repository from `abusayed0206` to the `lawsofbangladesh` organization, then check the signing secrets and update the address in the About page, F-Droid files, website and README
+- [ ] 14. Move the repository to `lawsofbangladesh/apps`, then check the signing secrets. All links already point there and do not work until the move.
 - [ ] 15. Submit to the stores, only when asked

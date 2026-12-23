@@ -37,9 +37,9 @@ const PROVIDERS: &[&str] = &["openai", "anthropic", "google"];
 /// Ask the AI a question about Bangladeshi law.
 ///
 /// The RAG pipeline runs in a background task and emits events:
-/// - `ai-token`   – streamed text tokens (AiToken)
-/// - `ai-done`    – final answer + sources (AiDone)
-/// - `ai-error`   – error message (AiError)
+/// - `ai-token` - streamed text tokens (AiToken)
+/// - `ai-done`  - final answer + sources (AiDone)
+/// - `ai-error` - error message (AiError)
 #[tauri::command]
 pub async fn ask_ai(
     app: AppHandle,
@@ -167,7 +167,7 @@ fn build_rag_prompt(question: &str, sources: &[Source]) -> (String, String) {
     let mut context = String::new();
     for (i, src) in sources.iter().enumerate() {
         context.push_str(&format!(
-            "[Source {}] {} — {}\n{}\n\n",
+            "[Source {}] {}, {}\n{}\n\n",
             i + 1,
             src.act_title,
             src.section_heading.as_deref().unwrap_or("General"),
@@ -183,7 +183,7 @@ fn build_rag_prompt(question: &str, sources: &[Source]) -> (String, String) {
          question, say clearly: 'I cannot find this information in the local law \
          database. Please try a different search or consult official sources.' \
          Never make up legal information or answer from your own training data. \
-         The excerpts may contain Bengali text — read and reference it when relevant.\n\n\
+         The excerpts may contain Bengali text, read and reference it when relevant.\n\n\
          RELEVANT LAW EXCERPTS:\n{}",
         context
     );

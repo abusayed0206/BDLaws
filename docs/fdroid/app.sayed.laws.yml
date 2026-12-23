@@ -1,7 +1,7 @@
 AntiFeatures:
   NonFreeAssets:
-    en-US: The bundled BCC Purno font of the Bangladesh Computer Council is not under
-      a free licence.
+    en-US: The bundled BCC Purno font of the Bangladesh Computer Council is free to
+      use, but its file states no free licence.
   TetheredNet:
     en-US: The law database comes only from bdlit.sayed.app, and the address cannot
       be changed in the app.
@@ -9,17 +9,18 @@ Categories:
   - Reading
 License: MIT
 AuthorName: Abu Sayed
+AuthorEmail: hello@sayed.app
 AuthorWebSite: https://sayed.app
 WebSite: https://laws.sayed.app
-SourceCode: https://github.com/abusayed0206/BDLaws
-IssueTracker: https://github.com/abusayed0206/BDLaws/issues
+SourceCode: https://github.com/lawsofbangladesh/apps
+IssueTracker: https://github.com/lawsofbangladesh/apps/issues
 
 AutoName: Laws of BD
 
 RepoType: git
-Repo: https://github.com/abusayed0206/BDLaws.git
+Repo: https://github.com/lawsofbangladesh/apps.git
 Binaries: 
-  https://github.com/abusayed0206/BDLaws/releases/download/v%v/laws-of-bangladesh-%v.apk
+  https://github.com/lawsofbangladesh/apps/releases/download/v%v/laws-of-bangladesh-%v.apk
 
 Builds:
   - versionName: 0.2.0

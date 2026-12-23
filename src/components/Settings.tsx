@@ -1,211 +1,128 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { listen, UnlistenFn } from "@tauri-apps/api/event";
-import type { UpdateStatus } from "../types";
+import { listen } from "@tauri-apps/api/event";
 import { useLanguage } from "../i18n/LanguageContext";
+import { applyFont, applyReadingSize, savedFont, savedReadingSize, type ReadingSize } from "../preferences";
+import DownloadProgress, { type Progress } from "./DownloadProgress";
 import McpSetup from "./McpSetup";
+import Panel from "./Panel";
 
 // Android apps cannot write to the shared Downloads folder directly.
 const canExport = !/Android/i.test(navigator.userAgent);
 
+const FONTS = ["Kalpurush", "Bornomala", "Bornopata", "Ekush", "Bangla", "BCC Purno"];
+const SIZES: ReadingSize[] = ["small", "normal", "large"];
+
 export default function Settings() {
-  const { t, n } = useLanguage();
-  const [updateState, setUpdateState] = useState<UpdateStatus | null>(null);
-  const [loading, setLoading] = useState(false);
-  const unlistenRef = useRef<UnlistenFn | null>(null);
-  const [downloadedBytes, setDownloadedBytes] = useState(0);
-  const [totalBytes, setTotalBytes] = useState<number | null>(null);
-  const [fontPref, setFontPref] = useState(() => localStorage.getItem("fontPreference") || "Kalpurush");
+  const { t } = useLanguage();
+  const [font, setFont] = useState(savedFont);
+  const [size, setSize] = useState(savedReadingSize);
 
-  useEffect(() => {
-    return () => {
-      if (unlistenRef.current) unlistenRef.current();
-    };
-  }, []);
+  return (
+    <div className="page">
+      <h1 className="mb-5 text-2xl font-semibold text-[var(--text-primary)]">{t("settings")}</h1>
 
+      <Panel title={t("appearance")}>
+        <label htmlFor="font-select" className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]">
+          {t("appFont")}
+        </label>
+        <select
+          id="font-select"
+          value={font}
+          onChange={(e) => {
+            setFont(e.target.value);
+            localStorage.setItem("fontPreference", e.target.value);
+            applyFont(e.target.value);
+          }}
+          className="field max-w-xs"
+        >
+          {FONTS.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+        </select>
 
+        <fieldset className="mt-5">
+          <legend className="mb-1.5 text-sm font-medium text-[var(--text-primary)]">{t("readingSize")}</legend>
+          <div className="flex max-w-xs">
+            {SIZES.map((option) => (
+              <button
+                key={option}
+                data-test={`size-${option}`}
+                aria-pressed={size === option}
+                onClick={() => {
+                  setSize(option);
+                  localStorage.setItem("readingSize", option);
+                  applyReadingSize(option);
+                }}
+                className={`btn flex-1 rounded-none px-2 first:rounded-l-lg last:rounded-r-lg not-first:-ml-px ${size === option ? "btn-primary z-1" : ""}`}
+              >
+                {t(option)}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+        <p className="mt-4 leading-[1.75] text-[var(--text-secondary)]" style={{ fontSize: "var(--reading-size)" }}>
+          {t("readingSample")}
+        </p>
+      </Panel>
 
-  async function handleUpdate() {
-    setLoading(true);
-    setDownloadedBytes(0);
-    setTotalBytes(null);
-    setUpdateState({ status: "checking", message: t("checkingForUpdates") });
+      <DatabasePanel />
+      <McpSetup />
+    </div>
+  );
+}
 
-    if (unlistenRef.current) {
-      unlistenRef.current();
-      unlistenRef.current = null;
-    }
+function DatabasePanel() {
+  const { t } = useLanguage();
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null);
 
+  async function update() {
+    setBusy(true);
+    setMessage({ text: t("checkingForUpdates") });
+    const unlisten = await listen<Progress>("download-progress", (event) => {
+      setMessage(null);
+      setProgress(event.payload);
+    });
     try {
-      unlistenRef.current = await listen<{
-        downloaded_bytes: number;
-        total_bytes: number | null;
-      }>("download-progress", (event) => {
-        setDownloadedBytes(event.payload.downloaded_bytes);
-        setTotalBytes(event.payload.total_bytes);
-        setUpdateState({ status: "downloading", message: t("downloadingState") });
-      });
-
       const status = await invoke<"up_to_date" | "updated">("perform_update");
-      unlistenRef.current(); // a late progress event must not replace the result
-      unlistenRef.current = null;
-      setUpdateState({
-        status,
-        message: t(status === "updated" ? "databaseUpdateSuccess" : "databaseUpToDate"),
-      });
+      setMessage({ text: t(status === "updated" ? "databaseUpdateSuccess" : "databaseUpToDate") });
     } catch (err) {
-      setUpdateState({
-        status: "error",
-        message: err instanceof Error ? err.message : String(err),
-      });
+      setMessage({ text: `${t("databaseUpdateFailed")} ${err instanceof Error ? err.message : String(err)}`, error: true });
     } finally {
-      setLoading(false);
+      unlisten();
+      setProgress(null);
+      setBusy(false);
     }
   }
 
-  function progressPercent(current: number, total: number | null): number {
-    return total && total > 0 ? Math.min((current / total) * 100, 100) : 0;
-  }
-
-  function formatBytes(bytes: number): string {
-    return (bytes / (1024 * 1024)).toFixed(1);
-  }
-
-  async function handleExportDb() {
+  async function exportDatabase() {
     try {
-      const result = await invoke<string>("export_database");
-      alert(result);
+      setMessage({ text: await invoke<string>("export_database") });
     } catch (err) {
-      alert(t("exportFailed") + err);
+      setMessage({ text: t("exportFailed") + err, error: true });
     }
   }
 
   return (
-    <div className="min-h-full p-4 sm:p-6 lg:p-10">
-      <div className="mx-auto max-w-2xl space-y-6">
-        <div className="mb-2">
-          <h1 className="text-2xl font-semibold text-[var(--text-primary)]">
-            {t("settings")}
-          </h1>
-          <p className="text-[var(--text-secondary)]">
-            {t("settingsDesc")}
-          </p>
-        </div>
-
-        {/* Appearance Section */}
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-2">
-            {t("appearance")}
-          </h2>
-          <p className="text-sm text-[var(--text-secondary)] mb-4">
-            {t("appearanceDesc")}
-          </p>
-
-          <div className="space-y-4">
-            <div>
-              <label htmlFor="font-select" className="block text-sm font-medium text-[var(--text-primary)] mb-1">
-                {t("appFont")}
-              </label>
-              <select
-                id="font-select"
-                value={fontPref}
-                onChange={(e) => {
-                  const newFont = e.target.value;
-                  setFontPref(newFont);
-                  localStorage.setItem("fontPreference", newFont);
-                  document.documentElement.style.setProperty("--font-main", `"${newFont}"`);
-                }}
-                className="w-full max-w-xs rounded-lg border border-[var(--border)] bg-[var(--bg-page)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
-              >
-                <option value="Kalpurush">Kalpurush (ডিফল্ট)</option>
-                <option value="Bornomala">Bornomala</option>
-                <option value="Bornopata">Bornopata</option>
-                <option value="Ekush">Ekush</option>
-                <option value="Bangla">Bangla</option>
-                <option value="BCC Purno">BCC Purno Black</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-
-
-        {/* Update section */}
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-4">
-            {t("databaseUpdate")}
-          </h2>
-          <p className="text-sm text-[var(--text-secondary)] mb-4">
-            {t("databaseUpdateDesc")}
-          </p>
-
-          {updateState && (
-            <div
-              className={`mb-4 rounded-lg border p-3 text-sm ${
-                updateState.status === "error"
-                  ? "border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] text-[var(--brand-red)]"
-                  : updateState.status === "updated"
-                    ? "border-green-200 bg-green-50 text-green-700"
-                    : updateState.status === "up_to_date"
-                      ? "border-[var(--brand-green)]/20 bg-[var(--brand-green-light)] text-[var(--text-on-green-light)]"
-                      : "border-[var(--border)] bg-[var(--bg-page)] text-[var(--text-secondary)]"
-              }`}
-            >
-              {updateState.status === "downloading" && (
-                <div className="space-y-2">
-                  <p>{updateState.message}</p>
-                  <div className="h-2 rounded-full bg-[var(--border)] overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-[var(--brand-green)] transition-all duration-300"
-                      style={{
-                        width: `${progressPercent(downloadedBytes, totalBytes)}%`,
-                      }}
-                    />
-                  </div>
-                  <p className="text-xs text-[var(--text-tertiary)]">
-                    {n(formatBytes(downloadedBytes))}
-                    {totalBytes != null && ` / ${n(formatBytes(totalBytes))} MB`}
-                  </p>
-                </div>
-              )}
-              {(updateState.status === "up_to_date" ||
-                updateState.status === "updated" ||
-                updateState.status === "error" ||
-                updateState.status === "checking") && (
-                <p>{updateState.message}</p>
-              )}
-            </div>
-          )}
-
-          <button
-            onClick={handleUpdate}
-            disabled={loading}
-            className="rounded-lg bg-[var(--brand-green)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-green-dark)] disabled:cursor-not-allowed disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
-          >
-            {loading ? t("updating") : t("checkForUpdates")}
+    <Panel title={t("databaseUpdate")} description={t("databaseUpdateDesc")}>
+      {progress && <DownloadProgress progress={progress} />}
+      {!progress && message && (
+        <p role="status" data-test="update-message" className={message.error ? "notice-error" : "font-medium text-[var(--brand-green)]"}>
+          {message.text}
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button data-test="update" onClick={update} disabled={busy} className="btn btn-primary">
+          {t("checkForUpdates")}
+        </button>
+        {canExport && (
+          <button onClick={exportDatabase} disabled={busy} className="btn">
+            {t("exportSQLite")}
           </button>
-        </div>
-
-        <McpSetup />
-
-        {/* Database info */}
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-[var(--text-primary)] mb-2">
-            {t("databaseStatusTitle")}
-          </h2>
-          <p className="text-sm text-[var(--text-secondary)] mb-4">
-            {t("databaseStatusDesc")}
-          </p>
-          {canExport && (
-            <button
-              onClick={handleExportDb}
-              className="rounded-lg border border-[var(--border)] bg-[var(--bg-page)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--brand-green-light)] hover:text-[var(--text-on-green-light)] hover:border-[var(--brand-green)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
-            >
-              {t("exportSQLite")}
-            </button>
-          )}
-        </div>
+        )}
       </div>
-    </div>
+    </Panel>
   );
 }

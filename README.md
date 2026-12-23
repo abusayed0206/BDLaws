@@ -1,71 +1,37 @@
-# Laws of Bangladesh — Offline-First Bangladeshi Law Reference
+# Laws of Bangladesh (বাংলাদেশের আইন)
 
-A cross-platform desktop app for browsing, searching, and AI-powered Q&A over all ~1,600 Bangladeshi laws — fully offline after first download.
+Search and read more than 1,600 laws of Bangladesh in Bangla and English, without internet. Free, with no ads, no account and no tracking.
 
-## Architecture
+- **Get the app:** [laws.sayed.app/app](https://laws.sayed.app/app)
+- **Read online:** [laws.sayed.app](https://laws.sayed.app)
+- **Privacy policy:** [laws.sayed.app/privacy](https://laws.sayed.app/privacy)
+- **Author:** Abu Sayed, [sayed.app](https://sayed.app)
+- **Help:** [hello@sayed.app](mailto:hello@sayed.app)
 
-- **Tauri v2** (Rust backend + React frontend)
-- **SQLite + FTS5** for offline full-text search
-- **RAG-grounded AI search** (BYOK — your API key, stored locally via Stronghold)
-- **Windows MSIX + NSIS** packaging for Microsoft Store distribution
+## Features
 
-## Current Status
-
-| Phase | Status |
-|-------|--------|
-| Phase 0 — Scaffold | ✅ Complete — Tauri v2 with React + TypeScript + Tailwind CSS v4 |
-| Phase 1 — Data inspection | ✅ Complete — Format documented in [docs/data-format.md](docs/data-format.md) |
-| Phase 2 — Download command | ⬜ Not started |
-| Phase 3 — Parser | ⬜ Not started |
-| Phase 4 — Browse UI | ⬜ Not started |
-| Phase 5 — Offline search | ⬜ Not started |
-| Phase 6 — Update mechanism | ⬜ Not started |
-| Phase 7 — BYOK + AI search | ⬜ Not started |
-| Phase 8 — Polish & packaging | ⬜ Not started |
-
-See [INSTRUCTIONS.md](INSTRUCTIONS.md) for the full build plan and [AGENTS.md](AGENTS.md) for development workflow.
+- Full-text search in Bangla and English that opens the law at the section found
+- Browse by volume or year, with a table of contents in every law
+- Light and dark themes, six Bangla fonts, three text sizes
+- Open a law in ChatGPT, Claude or Perplexity, or connect an AI assistant to all of them (MCP)
 
 ## Development
 
-### Prerequisites
-- Rust + `rustup target add x86_64-pc-windows-msvc`
-- Node.js 20+
-- Windows SDK (for MSIX builds)
+Tauri 2 (Rust) with React, TypeScript and Tailwind. You need Node.js 22, Rust, and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your system.
 
-### Commands
-
-```powershell
-npm install
-npm run tauri:dev      # Dev mode (hot reload)
-npm run tauri:build    # Release build (NSIS exe)
-npm run msix:build:multi  # MSIX bundle for Store
+```sh
+npm ci
+npm run tauri:dev
 ```
 
-### Project Structure
+| Folder | Content |
+|---|---|
+| `src/` | Interface |
+| `src-tauri/` | Download, update and search code |
+| `qa/` | Tests that use the finished app on each platform |
+| `fastlane/`, `docs/listings/`, `docs/fdroid/` | Store texts and checklists |
 
-```
-src/              # React frontend (TypeScript + Tailwind)
-  main.tsx        # React entry point
-  App.tsx         # Root component
-  styles.css      # Tailwind imports
-  fonts.css       # Bengali font declarations
-  assets/fonts/   # Bengali TTF files
-src-tauri/        # Rust backend
-  src/
-    main.rs       # Binary entry
-    lib.rs        # Tauri builder + commands
-  Cargo.toml      # Rust dependencies
-docs/             # Documentation
-raw_export/       # Downloaded llms-full.txt (69 MB)
-```
-
-### Product Identity (Microsoft Store)
-
-- App ID: `app.sayed.laws` on every platform except the Microsoft Store package, whose ID cannot change after publishing
-- Store Package/Identity/Name: `abusayed.dev.BDLaws`
-- Publisher: `CN=8EA73F0A-0DC1-449F-A896-493A34649C49`
-- Publisher Display Name: `abusayed.dev`
-- Store URL: https://apps.microsoft.com/detail/9PN0C9GTFFCK
+App ID: `app.sayed.laws`. The Microsoft Store package keeps its first ID, `abusayed.dev.BDLaws`, because a published ID cannot change.
 
 ## Releasing
 

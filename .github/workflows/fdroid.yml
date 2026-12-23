@@ -86,7 +86,7 @@ jobs:
           git clone -q --bare . /srv/app.git
           git -C /srv/app.git update-ref refs/heads/ci "$commit"
           git config --system --add safe.directory '*'
-          git config --system url."file:///srv/app.git".insteadOf https://github.com/abusayed0206/BDLaws.git
+          git config --system url."file:///srv/app.git".insteadOf https://github.com/lawsofbangladesh/apps.git
 
           mkdir -p "$home"/{metadata,build,tmp,unsigned,logs,srclibs}
           # The signed reference is published only after both unsigned builds agree.

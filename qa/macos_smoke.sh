@@ -31,7 +31,7 @@ start() {
 shot() { running; screencapture -x "macos-$2-$1.png"; }
 
 start; shot 1-first-launch "$2"
-cliclick c:500,480 # Download
+cliclick c:500,441 # Download
 for _ in $(seq 300); do [ -f "$db" ] && break; sleep 1; done
 sleep 3
 acts=$(sqlite3 "$db" 'SELECT count(*) FROM acts')
@@ -42,9 +42,9 @@ shot 2-downloaded "$2"
 osascript -e 'tell application "Laws of Bangladesh" to quit'
 sleep 3
 start; shot 3-home "$2"
-cliclick c:450,238 w:300 t:theft w:300 kp:return
+cliclick c:507,178 w:300 t:theft w:300 kp:return
 sleep 3; shot 4-search "$2"
-cliclick c:500,460
+cliclick c:540,369 # First result
 sleep 3; shot 5-law "$2"
 for pair in "3-home 4-search" "4-search 5-law"; do
   read -r a b <<< "$pair"

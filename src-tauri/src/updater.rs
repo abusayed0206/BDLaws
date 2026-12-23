@@ -1,5 +1,4 @@
 use rusqlite::{Connection, OptionalExtension};
-use serde::Serialize;
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -9,13 +8,6 @@ pub const DB_URL: &str = "https://bdlit.sayed.app/laws.sqlite.gz";
 pub const ETAG_KEY: &str = "source_etag";
 
 const CHECK_INTERVAL_SECS: u64 = 24 * 60 * 60;
-
-#[derive(Clone, Serialize)]
-pub struct UpdateToast {
-    pub title: String,
-    pub message: String,
-    pub action: String,
-}
 
 pub fn read_meta(db_path: &Path, key: &str) -> Result<Option<String>, String> {
     let conn = Connection::open(db_path).map_err(|e| format!("DB error: {}", e))?;
@@ -102,17 +94,7 @@ pub async fn check_for_update(app: AppHandle) -> Result<(), String> {
     }
 
     if let Some(size) = newer_database(&db_path).await? {
-        let _ = app.emit(
-            "update-toast",
-            UpdateToast {
-                title: "Database Update".into(),
-                message: format!(
-                    "An updated database is available ({} MB). Go to Settings to update.",
-                    size / (1024 * 1024)
-                ),
-                action: "update_available".into(),
-            },
-        );
+        let _ = app.emit("database-update", size / (1024 * 1024));
     }
     Ok(())
 }

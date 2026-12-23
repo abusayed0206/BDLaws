@@ -38,7 +38,7 @@ opt-level = "s"      # Optimize for binary size (use "z" for even smaller, "3" f
 strip = true         # Remove all debug symbols and tables
 
 # ── Dev profile: fast iteration ────────────────────────────────────
-# Cranelift backend (Nightly only) — see .cargo/config.toml for setup.
+# Cranelift backend (Nightly only), see .cargo/config.toml for setup.
 # Uncomment after installing the rustc-codegen-cranelift-preview component.
 [profile.dev]
 # codegen-backend = "cranelift"

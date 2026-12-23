@@ -27,7 +27,7 @@ linker = "rust-lld.exe"
 # rustflags = ["-Z", "threads=8"]
 #
 # ── Cranelift codegen backend (Nightly only, dev builds) ───────────
-# Swaps LLVM for Cranelift during debug builds — compiles unoptimized
+# Swaps LLVM for Cranelift during debug builds, compiles unoptimized
 # machine code almost instantly. Great for local iteration.
 #   1. rustup default nightly
 #   2. rustup component add rustc-codegen-cranelift-preview

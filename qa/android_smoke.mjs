@@ -62,46 +62,57 @@ async function tap(expression) {
   }`);
   adb("shell", "input", "tap", ...point.split(" ").map((n) => String(Math.round(Number(n)))));
 }
-const rows = "document.querySelectorAll('main button p.font-semibold').length";
+const visible = (name) => `[...document.querySelectorAll('[data-test="${name}"]')].filter((e) => e.offsetParent)`;
+const press = (name) => tap(`${visible(name)}[0]`);
+const listShown = `${visible("law")}.length > 5`;
 const back = () => adb("shell", "input", "keyevent", "KEYCODE_BACK");
 
-await until("the download button", 30, () => js("!!document.querySelector('button')"));
+await until("the download button", 30, () => js(`${visible("download")}.length > 0`));
 shot("1-first-launch");
-await tap("document.querySelector('button')");
-await until("the database", 420, () => js("!!document.querySelector('.bg-green-100')"));
-await tap("document.querySelector('.bg-green-100').closest('.text-center').querySelector('button')");
+await press("download");
+await until("the database", 420, () => js(`${visible("continue")}.length > 0`));
+await press("continue");
 
-await until("the list of laws", 30, () => js(`${rows} > 5`));
+await until("the list of laws", 30, () => js(listShown));
 shot("2-home");
 const overflow = await js("document.documentElement.scrollWidth - innerWidth");
 if (overflow > 0) throw new Error(`Home is ${overflow}px wider than the screen`);
 
 await js(`{
-  const input = document.querySelector("main input");
+  const input = document.querySelector('[data-test="search-input"]');
   Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set.call(input, "তথ্য অধিকার");
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }`);
 await sleep(500);
-await tap("document.querySelector('main input + button')");
-await until("search results", 30, () => js("document.querySelector('main').innerText.includes('তথ্য অধিকার আইন')"));
+await press("search-button");
+await until("search results", 30, () => js(`${visible("result")}.length > 0`));
 shot("3-search");
+await press("result");
+await until("the law of a result", 30, () => js(`document.querySelector('[data-test="law-text"]')?.innerText.length > 300`));
+await sleep(1000);
+shot("4-law-section");
 back();
-await until("the list after Back from search", 15, () => js(`${rows} > 5 && !document.querySelector("main").innerText.includes("ব্রাউজে ফিরে যান")`));
+await until("the results after Back", 15, () => js(`${visible("result")}.length > 0`));
+back();
+await until("the list after Back from search", 15, () => js(listShown));
 if (!running()) throw new Error("Back from search closed the app");
 
-await tap("document.querySelector('main button p.font-semibold').closest('button')");
-await until("an open law", 30, () => js("document.querySelector('main').lastElementChild.innerText.length > 300 && document.querySelector('main input').offsetParent === null"));
+await press("law");
+await until("an open law", 30, () => js(`document.querySelector('[data-test="law-text"]')?.innerText.length > 300`));
 await sleep(1000);
 shot("4-law");
-await tap("document.querySelector('main .group > button')");
-await until("the AI menu", 5, () => js("getComputedStyle(document.querySelector('main .group > div')).opacity === '1'"));
+await press("ask-ai");
+await until("the AI menu", 5, () => js(`getComputedStyle(document.querySelector('[data-test="ai-menu"]')).visibility === "visible"`));
 shot("4-law-ai-menu");
 back();
-await until("the list after Back from a law", 15, () => js("document.querySelector('main input')?.offsetParent !== null"));
+await until("the list after Back from a law", 15, () => js(listShown));
 if (!running()) throw new Error("Back closed the app");
 
-await tap("document.querySelectorAll('nav.fixed button')[3]");
+await press("nav-settings");
 await until("Settings", 15, () => js("!!document.querySelector('#font-select')"));
 shot("5-settings");
-console.log("Android app works: download, search, reading, Back and settings");
+await press("nav-about");
+await until("About", 15, () => js("document.querySelector('main').innerText.includes('Abu Sayed')"));
+shot("5-about");
+console.log("Android app works: download, search, reading, Back, settings and about");
 socket.close();

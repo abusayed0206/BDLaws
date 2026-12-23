@@ -2,7 +2,7 @@
  *  Local fonts
  *  ──────────────────────────────────────────────────────────────────
  *  All font files live in src/assets/fonts/.  Declare the ones you
- *  actually use with @font-face below — Vite only bundles fonts that
+ *  actually use with @font-face below, Vite only bundles fonts that
  *  are referenced somewhere in the CSS/TS/HTML.  Fonts that are never
  *  referenced are NOT included in the release binary, so you can keep
  *  every font file in the folder and only ship the ones you need.
