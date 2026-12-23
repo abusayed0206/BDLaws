@@ -91,6 +91,9 @@ await tap("document.querySelector('main button p.font-semibold').closest('button
 await until("an open law", 30, () => js("document.querySelector('main').lastElementChild.innerText.length > 300 && document.querySelector('main input').offsetParent === null"));
 await sleep(1000);
 shot("4-law");
+await tap("document.querySelector('main .group > button')");
+await until("the AI menu", 5, () => js("getComputedStyle(document.querySelector('main .group > div')).opacity === '1'"));
+shot("4-law-ai-menu");
 back();
 await until("the list after Back from a law", 15, () => js("document.querySelector('main input')?.offsetParent !== null"));
 if (!running()) throw new Error("Back closed the app");

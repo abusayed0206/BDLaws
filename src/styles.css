@@ -51,6 +51,22 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  /* Phones draw the clock over the page. Its colour follows the system theme, not the app's. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 30;
+    height: env(safe-area-inset-top, 0px);
+    background: #f6f8f7;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body::before {
+      background: #0f1115;
+    }
+  }
+
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;

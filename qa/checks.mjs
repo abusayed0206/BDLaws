@@ -51,6 +51,7 @@ export async function checkApp({ js, shot }) {
   await search("punishment for theft");
   await until("English search", 20, has("Penal Code"));
   await shot("3-search");
+  await until("no leftover markup in the results", 5, String.raw`!/\\[.)]|\]\(\/laws/.test(document.querySelector("main").innerText)`);
   await js(click(`[...document.querySelectorAll("main button")].find((b) => b.offsetParent && b.innerText.includes("Penal Code"))`));
   await until("Penal Code opens", 30, `document.querySelector("main").lastElementChild.innerText.length > 100000`);
   await until("no leftover markup in the text", 5, String.raw`!/\d\\[.)]|^#+ /m.test(document.querySelector("main").lastElementChild.innerText)`);

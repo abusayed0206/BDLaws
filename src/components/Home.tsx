@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { HomeTab, PaginatedActs, SearchResult, Volume } from "../types";
 import ActList from "./ActList";
+import { cleanSnippet } from "./LinkifiedText";
 import VolumeGrid from "./VolumeGrid";
 import YearGrid from "./YearGrid";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -113,6 +114,9 @@ export default function Home({ onSelectAct, onOpenList, navAction }: HomeProps) 
       inputRef.current?.focus();
       return;
     }
+
+    // The on-screen keyboard would cover the results
+    if (matchMedia("(pointer: coarse)").matches) inputRef.current?.blur();
 
     setSearchLoading(true);
     setSearchError(null);
@@ -392,7 +396,7 @@ function SearchResults({
           )}
           <p
             className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]"
-            dangerouslySetInnerHTML={{ __html: result.snippet }}
+            dangerouslySetInnerHTML={{ __html: cleanSnippet(result.snippet) }}
           />
         </button>
       ))}

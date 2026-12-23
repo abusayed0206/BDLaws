@@ -29,8 +29,8 @@ export default function Sidebar({ activePage, onNavigate, isCollapsed, onToggleC
   return (
     <>
     <aside
-      className="max-sm:hidden sticky top-0 left-0 z-20 flex h-screen shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-surface)] transition-all duration-300 ease-in-out"
-      style={{ width: isCollapsed ? "72px" : "240px" }}
+      className="max-sm:hidden pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] sticky top-0 left-0 z-20 flex h-screen shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-surface)] transition-all duration-300 ease-in-out"
+      style={{ width: `calc(${isCollapsed ? "72px" : "240px"} + env(safe-area-inset-left, 0px))` }}
     >
       {/* Logo */}
       <div className={`flex h-16 w-full items-center transition-all duration-300 ${isCollapsed ? "justify-center px-0" : "px-5"}`}>

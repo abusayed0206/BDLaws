@@ -145,7 +145,7 @@ export default function MainApp() {
           onToggleTheme={toggleTheme}
         />
 
-        <main className="flex-1 relative min-w-0 max-sm:pt-[env(safe-area-inset-top,0px)] max-sm:pb-[calc(4rem+env(safe-area-inset-bottom,0px))]">
+        <main className="flex-1 relative min-w-0 pt-[env(safe-area-inset-top,0px)] pr-[env(safe-area-inset-right,0px)] max-sm:pb-[calc(4rem+env(safe-area-inset-bottom,0px))]">
 
           <div className={page === "home" ? "block" : "hidden"}>
           <Home
