@@ -52,13 +52,8 @@ jobs:
             throw "Expected one NSIS installer and one Store package, found $($nsis.Count) and $($store.Count)"
           }
           Start-Process $nsis[0].FullName -ArgumentList '/S' -Wait
-          $app = Get-ChildItem "$env:LOCALAPPDATA\Laws of Bangladesh\*.exe" -Exclude uninstall.exe | Select-Object -First 1
-          $process = Start-Process $app.FullName -PassThru
-          Start-Sleep 15
-          $process.Refresh()
-          if ($process.HasExited) { throw "The installed app closed by itself" }
-          if (!$process.MainWindowTitle) { throw "The installed app shows no window" }
-          Write-Host "Window title: $($process.MainWindowTitle)"
+          node qa/windows_smoke.mjs "$env:LOCALAPPDATA\Laws of Bangladesh\LawsofBangladesh.exe" windows
+          if ($LASTEXITCODE) { exit 1 }
           New-Item -ItemType Directory out | Out-Null
           $nsis + $store | Copy-Item -Destination out
       - uses: actions/upload-artifact@v7
@@ -66,6 +61,12 @@ jobs:
           name: package-windows
           path: out/*
           if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: '!cancelled()'
+        with:
+          name: screenshots-windows
+          path: '*.png'
+          if-no-files-found: ignore
 
   linux:
     needs: version
@@ -101,8 +102,6 @@ jobs:
           [ "$(ls out | wc -l)" = 3 ]
           chmod +x out/*.AppImage
           xvfb-run -a node qa/linux_smoke.mjs out/*.AppImage appimage
-          sudo apt-get install -qy ./out/*.deb
-          xvfb-run -a node qa/linux_smoke.mjs /usr/bin/bdlaws deb
       - uses: actions/upload-artifact@v7
         with:
           name: package-linux-${{ matrix.arch }}
@@ -112,6 +111,52 @@ jobs:
         if: '!cancelled()'
         with:
           name: screenshots-linux-${{ matrix.arch }}
+          path: '*.png'
+
+  # The packages as people get them, on newer systems than the one they were built on.
+  linux-test:
+    needs: linux
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-linux-${{ matrix.arch }}
+          path: out
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy webkit2gtk-driver xvfb
+          chmod +x out/*.AppImage
+      # Before the deb, whose dependencies would hide anything missing from the AppImage.
+      - run: xvfb-run -a node qa/linux_smoke.mjs out/*.AppImage appimage
+      - if: '!cancelled()'
+        run: |
+          rm -rf ~/.local/share/abusayed.dev.BDLaws
+          sudo apt-get install -qy ./out/*.deb
+          xvfb-run -a node qa/linux_smoke.mjs /usr/bin/bdlaws deb
+          sudo apt-get remove -qy laws-of-bangladesh
+          test ! -e /usr/bin/bdlaws
+      - name: The rpm on Fedora
+        if: '!cancelled()'
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work fedora:latest sh -c \
+            'dnf install -qy ./out/*.rpm nodejs /usr/bin/WebKitWebDriver /usr/bin/xvfb-run && xvfb-run -a node qa/linux_smoke.mjs /usr/bin/bdlaws rpm'
+      - uses: actions/upload-artifact@v7
+        if: '!cancelled()'
+        with:
+          name: screenshots-linux-test-${{ matrix.arch }}
           path: '*.png'
 
   macos:
@@ -140,12 +185,7 @@ jobs:
       - name: Collect and try the app
         run: |
           mkdir out && cp src-tauri/target/release/bundle/dmg/*.dmg out/
-          app="src-tauri/target/release/bundle/macos/Laws of Bangladesh.app"
-          codesign --verify --deep --strict "$app"
-          open "$app"
-          sleep 20
-          screencapture -x "macos-$(uname -m).png" || true
-          pgrep -f "Laws of Bangladesh.app"
+          bash qa/macos_smoke.sh out/*.dmg "$(uname -m)"
       - uses: actions/upload-artifact@v7
         with:
           name: package-${{ matrix.runner }}
@@ -299,7 +339,7 @@ jobs:
 
   publish:
     if: github.event_name == 'push'
-    needs: [windows, linux, macos, android, android-test]
+    needs: [windows, linux, linux-test, macos, android, android-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
