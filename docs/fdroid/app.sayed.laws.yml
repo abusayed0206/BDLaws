@@ -3,8 +3,8 @@ AntiFeatures:
     en-US: The app includes the BCC Purno font. Its licence allows use in apps, but
       not changing the font or sharing it on its own.
   NonFreeNet:
-    en-US: Optional buttons open a law in ChatGPT, Claude or Perplexity. The app
-      works fully without them.
+    en-US: Optional buttons open a law in ChatGPT, Claude or Perplexity. The app works
+      fully without them.
   TetheredNet:
     en-US: The law database comes only from bdlit.sayed.app, and the address cannot
       be changed in the app.
