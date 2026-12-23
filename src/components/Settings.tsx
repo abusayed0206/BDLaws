@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen, UnlistenFn } from "@tauri-apps/api/event";
 import type { UpdateStatus } from "../types";
 import { useLanguage } from "../i18n/LanguageContext";
+import McpSetup from "./McpSetup";
 
 // Android apps cannot write to the shared Downloads folder directly.
 const canExport = !/Android/i.test(navigator.userAgent);
@@ -184,6 +185,8 @@ export default function Settings() {
             {loading ? t("updating") : t("checkForUpdates")}
           </button>
         </div>
+
+        <McpSetup />
 
         {/* Database info */}
         <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm">

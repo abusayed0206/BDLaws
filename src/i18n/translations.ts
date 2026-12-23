@@ -105,9 +105,23 @@ export const translations: Translations = {
 
   // About
   appSubtitle: { en: "Offline-first Bangladeshi law reference app.", bn: "অফলাইন-ফার্স্ট বাংলাদেশি আইন রেফারেন্স অ্যাপ।" },
-  lawsSourcedFrom: { en: "Laws sourced from ", bn: "আইনের উৎস " },
-  developerTitle: { en: "Civil Engineer & Developer", bn: "সিভিল ইঞ্জিনিয়ার ও ডেভেলপার" },
-  developerBio: { en: "Civil Engineering graduate from CUET with a specialization in Structural Engineering and a strong interest in seismic-related research. Combining engineering knowledge with programming skills to develop practical solutions and contribute to research-driven projects.", bn: "চুয়েট থেকে সিভিল ইঞ্জিনিয়ারিংয়ে স্নাতক, স্ট্রাকচারাল ইঞ্জিনিয়ারিংয়ে বিশেষীকরণ এবং সিসমিক-সম্পর্কিত গবেষণায় দৃঢ় আগ্রহ। ব্যবহারিক সমাধান তৈরি করতে এবং গবেষণা-চালিত প্রকল্পগুলোতে অবদান রাখতে প্রোগ্রামিং দক্ষতার সাথে প্রকৌশল জ্ঞানের সমন্বয় করছেন।" },
+
+  lawsWebsite: { en: "Website of the laws", bn: "আইনের ওয়েবসাইট" },
+  sourceCode: { en: "Source code of this app", bn: "এই অ্যাপের সোর্স কোড" },
+  developerBio: { en: "Makes small, ad-free apps, mostly for Bangla.", bn: "ছোট ও বিজ্ঞাপনমুক্ত অ্যাপ বানান, বেশির ভাগই বাংলা ভাষার জন্য।" },
+  disclaimer: { en: "An independent app, not affiliated with the Government of Bangladesh. Check the official text before relying on it.", bn: "এটি একটি স্বাধীন অ্যাপ, বাংলাদেশ সরকারের সঙ্গে সম্পর্কিত নয়। নির্ভর করার আগে সরকারি পাঠ্য মিলিয়ে নিন।" },
+
+  // Settings: AI assistants
+  mcpTitle: { en: "Connect an AI assistant (MCP)", bn: "এআই সহকারী যুক্ত করুন (MCP)" },
+  mcpDesc: { en: "Your AI assistant can search and read these laws by itself. It is free and needs no account with us.", bn: "আপনার এআই সহকারী নিজেই এই আইনগুলো খুঁজে পড়তে পারবে। এটি বিনামূল্যে, আমাদের কোনো অ্যাকাউন্ট লাগে না।" },
+  mcpAddress: { en: "Claude, ChatGPT and others", bn: "Claude, ChatGPT ও অন্যান্য" },
+  mcpAddressHelp: { en: "In the assistant's settings, find Connectors, add a custom connector (MCP server) and paste this address. Some assistants allow this only on paid plans.", bn: "সহকারীর সেটিংসে Connectors খুঁজে একটি custom connector (MCP server) যোগ করুন এবং এই ঠিকানা পেস্ট করুন। কিছু সহকারীতে এর জন্য পেইড প্ল্যান লাগে।" },
+  mcpClaudeCodeHelp: { en: "Run this command in a terminal.", bn: "টার্মিনালে এই কমান্ডটি চালান।" },
+  mcpConfigHelp: { en: "Add this to the app's MCP settings file. Key names can differ between apps.", bn: "অ্যাপের MCP সেটিংস ফাইলে এটি যোগ করুন। অ্যাপভেদে নামগুলো আলাদা হতে পারে।" },
+  mcpNote: { en: "The assistant reads the laws from laws.sayed.app over the internet. AI answers can be wrong, so check the law itself.", bn: "সহকারী ইন্টারনেটে laws.sayed.app থেকে আইন পড়ে। এআইয়ের উত্তর ভুল হতে পারে, তাই মূল আইন মিলিয়ে নিন।" },
+  copy: { en: "Copy", bn: "কপি" },
+  copied: { en: "Copied", bn: "কপি হয়েছে" },
+  copyFailed: { en: "Select it", bn: "নির্বাচন করুন" },
 
   // First Launch
   welcome: { en: "Welcome to Laws of Bangladesh", bn: "বাংলাদেশের আইন অ্যাপে স্বাগতম" },

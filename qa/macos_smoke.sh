@@ -5,7 +5,7 @@
 set -euo pipefail
 
 app="/Applications/Laws of Bangladesh.app"
-db="$HOME/Library/Application Support/abusayed.dev.BDLaws/laws.sqlite"
+db="$HOME/Library/Application Support/app.sayed.laws/laws.sqlite"
 
 mount=$(mktemp -d)
 hdiutil attach -quiet -nobrowse -mountpoint "$mount" "$1"
@@ -21,7 +21,7 @@ start() {
   open "$app"
   sleep 10
   running
-  osascript -e 'tell application "System Events" to tell (first process whose bundle identifier is "abusayed.dev.BDLaws")
+  osascript -e 'tell application "System Events" to tell (first process whose bundle identifier is "app.sayed.laws")
     set frontmost to true
     set position of window 1 to {0, 40}
     set size of window 1 to {1000, 700}

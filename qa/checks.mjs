@@ -88,7 +88,12 @@ export async function checkApp({ js, shot }) {
     await js(click(button("আপডেটের জন্য চেক করুন")));
   }
   await until("database is up to date", 60, has("আপনার কাছে সর্বশেষ ডাটাবেসই আছে"));
+  await until("MCP instructions", 5, has("claude mcp add --transport http laws-of-bangladesh https://laws.sayed.app/mcp"));
   await shot("5-settings");
+  await js(click(sidebar(2)));
+  await until("About page", 10, `${has("Abu Sayed")} && ${has("sayed.app")} && !document.querySelector("main img")`);
+  await shot("5-about");
+  await js(click(sidebar(1)));
 
   await js(click(`document.querySelectorAll("aside .border-t button")[1]`));
   await js(click(`document.querySelectorAll("aside .border-t button")[0]`));

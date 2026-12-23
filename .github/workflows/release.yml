@@ -23,6 +23,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - run: node scripts/check-listings.mjs
       - run: node scripts/check-version.mjs ${{ github.event_name == 'push' && '"$GITHUB_REF_NAME"' || '' }}
 
   windows:
@@ -42,7 +43,8 @@ jobs:
           workspaces: src-tauri
           cache-on-failure: true
       - run: npm ci
-      - run: npm run tauri -- build --ci --target x86_64-pc-windows-msvc --bundles nsis
+      # tauri.windows.conf.json keeps the ID that the Microsoft Store already knows; only the Store package may use it.
+      - run: npm run tauri -- build --ci --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.nsis.conf.json
       - run: npm run msix:build -- --arch x64 --runner npm
       - name: Collect and try the installer
         shell: pwsh
@@ -51,6 +53,11 @@ jobs:
           $store = @(Get-ChildItem src-tauri/target/msix/*.msixbundle)
           if ($nsis.Count -ne 1 -or $store.Count -ne 1) {
             throw "Expected one NSIS installer and one Store package, found $($nsis.Count) and $($store.Count)"
+          }
+          # Another ID would make the Store refuse the package as an update.
+          [xml]$manifest = Get-Content (Get-ChildItem src-tauri/target/appx/x64/AppxManifest.xml).FullName
+          if ($manifest.Package.Identity.Name -ne 'abusayed.dev.BDLaws') {
+            throw "The Store package has the ID $($manifest.Package.Identity.Name)"
           }
           Start-Process $nsis[0].FullName -ArgumentList '/S' -Wait
           # The runner is an administrator, where WebView2 may ignore the environment variable the test sets.
@@ -153,7 +160,7 @@ jobs:
           xvfb-run -a node qa/linux_smoke.mjs out/*.AppImage appimage
       - if: '!cancelled()'
         run: |
-          rm -rf ~/.local/share/abusayed.dev.BDLaws
+          rm -rf ~/.local/share/app.sayed.laws
           sudo apt-get install -qy ./out/*.deb
           xvfb-run -a -s '-screen 0 1280x800x24' bash qa/linux_window.sh /usr/bin/bdlaws window-deb.png
           xvfb-run -a node qa/linux_smoke.mjs /usr/bin/bdlaws deb
@@ -252,8 +259,7 @@ jobs:
       - run: npm ci
       # The Android project holds nothing hand-written, so it is generated here instead of committed.
       - run: |
-          npm run tauri -- android init --ci
-          npm run tauri -- icon src-tauri/icons/icon.png
+          sh scripts/android-init.sh
           # Maven sometimes answers "Too Many Requests"
           npm run tauri -- android build --apk --aab --target aarch64 armv7 --ci || { sleep 90; npm run tauri -- android build --apk --aab --target aarch64 armv7 --ci; }
       - name: Collect and check the packages
@@ -266,7 +272,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
           "$tools/zipalign" -c -P 16 4 out/*.apk
           "$tools/aapt2" dump badging out/*.apk | tee badging.txt | head -3
-          grep -q "^package: name='dev.abusayed.laws'" badging.txt
+          grep -q "^package: name='app.sayed.laws'" badging.txt
           target=$(sed -n "s/^targetSdkVersion:'\(.*\)'/\1/p" badging.txt)
           [ "$target" -ge 36 ] # Google Play minimum since August 2026
       - name: Check 16 KB alignment, which Google Play requires
@@ -348,8 +354,7 @@ jobs:
           echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
       - run: npm ci
       - run: |
-          npm run tauri -- android init --ci
-          npm run tauri -- icon src-tauri/icons/icon.png
+          sh scripts/android-init.sh
           # Maven sometimes answers "Too Many Requests"
           npm run tauri -- android build --debug --apk --target x86_64 --ci || { sleep 90; npm run tauri -- android build --debug --apk --target x86_64 --ci; }
           cp "$(find src-tauri/gen/android/app/build/outputs/apk -name '*debug*.apk')" test.apk

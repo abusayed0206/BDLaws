@@ -1,6 +1,5 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "identifier": "dev.abusayed.laws",
   "productName": "Laws of BD",
   "bundle": {
     "android": {

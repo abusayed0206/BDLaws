@@ -61,7 +61,8 @@ raw_export/       # Downloaded llms-full.txt (69 MB)
 
 ### Product Identity (Microsoft Store)
 
-- Package/Identity/Name: `abusayed.dev.BDLaws`
+- App ID: `app.sayed.laws` on every platform except the Microsoft Store package, whose ID cannot change after publishing
+- Store Package/Identity/Name: `abusayed.dev.BDLaws`
 - Publisher: `CN=8EA73F0A-0DC1-449F-A896-493A34649C49`
 - Publisher Display Name: `abusayed.dev`
 - Store URL: https://apps.microsoft.com/detail/9PN0C9GTFFCK
@@ -79,7 +80,7 @@ raw_export/       # Downloaded llms-full.txt (69 MB)
 | macOS | one `.dmg` for Apple Silicon, one for Intel |
 | Android | signed `.apk`, `.aab` for Google Play |
 
-4. Upload the `.msixbundle` in Partner Center (listing text is in `info.txt`) and the `.aab` in Play Console.
+4. Upload the `.msixbundle` in Partner Center (see `docs/listings/microsoft-store.md`) and the `.aab` in Play Console (see `docs/listings/google-play.md`). For F-Droid, see `docs/listings/f-droid.md`.
 
 ### Android signing
 
@@ -99,4 +100,4 @@ This app is independent and not affiliated with the Government of Bangladesh.
 
 ## License
 
-MIT (code) — the law content is from [laws.sayed.app](https://laws.sayed.app)
+[MIT](LICENSE) for the code; see [NOTICE.md](NOTICE.md) for fonts and logos. The law content is from [laws.sayed.app](https://laws.sayed.app)

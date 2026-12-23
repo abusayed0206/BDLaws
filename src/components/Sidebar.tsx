@@ -97,22 +97,28 @@ export default function Sidebar({ activePage, onNavigate, isCollapsed, onToggleC
       </div>
     </aside>
 
-    {/* Phones: the same buttons as a bottom bar */}
+    {/* Phones: the same buttons as a bottom bar, Home in the middle */}
     <nav className="sm:hidden fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--border)] bg-[var(--bg-surface)] pb-[env(safe-area-inset-bottom,0px)]">
-      {items.map(({ page, icon }) => (
-        <BarButton key={page} label={t(page)} isActive={activePage === page} onClick={() => onNavigate(page)}>
-          {icon}
-        </BarButton>
-      ))}
+      <BarButton label={theme === "light" ? t("darkTheme") : t("lightTheme")} onClick={onToggleTheme}>
+        {themeIcon}
+      </BarButton>
       <BarButton
         label={language === "en" ? "বাংলা" : "English"}
         onClick={() => setLanguage(language === "en" ? "bn" : "en")}
       >
         <span className="text-base font-semibold leading-5">{language === "en" ? "অ" : "A"}</span>
       </BarButton>
-      <BarButton label={theme === "light" ? t("darkTheme") : t("lightTheme")} onClick={onToggleTheme}>
-        {themeIcon}
-      </BarButton>
+      {items.map(({ page, icon }) => (
+        <BarButton key={page} label={t(page)} isActive={activePage === page} onClick={() => onNavigate(page)}>
+          {page === "home" ? (
+            <span className="-mt-2.5 -mb-0.5 flex h-8 w-14 items-center justify-center rounded-full bg-[var(--brand-green)] text-white dark:text-[var(--bg-page)]">
+              {icon}
+            </span>
+          ) : (
+            icon
+          )}
+        </BarButton>
+      ))}
     </nav>
     </>
   );

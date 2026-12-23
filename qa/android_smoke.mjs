@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 
 const [apk, out] = process.argv.slice(2);
-const APP = "dev.abusayed.laws";
+const APP = "app.sayed.laws";
 const adb = (...args) => execFileSync("adb", args, { maxBuffer: 1 << 26 });
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const shot = (name) => writeFileSync(`${out}/${name}.png`, adb("exec-out", "screencap", "-p"));
@@ -27,6 +27,8 @@ async function until(what, seconds, check) {
 }
 
 mkdirSync(out, { recursive: true });
+// A slow emulator shows "Pixel Launcher isn't responding" over the app
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1");
 adb("install", "-r", apk);
 adb("shell", "monkey", "-p", APP, "-c", "android.intent.category.LAUNCHER", "1");
 
@@ -98,7 +100,7 @@ back();
 await until("the list after Back from a law", 15, () => js("document.querySelector('main input')?.offsetParent !== null"));
 if (!running()) throw new Error("Back closed the app");
 
-await tap("document.querySelectorAll('nav.fixed button')[1]");
+await tap("document.querySelectorAll('nav.fixed button')[3]");
 await until("Settings", 15, () => js("!!document.querySelector('#font-select')"));
 shot("5-settings");
 console.log("Android app works: download, search, reading, Back and settings");
