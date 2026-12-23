@@ -22,7 +22,7 @@ Rule: no full build or test run until every item under "App" and "Listings" is d
 - [x] 11. F-Droid: licence, notices, recipe and test workflow. Steps in `docs/listings/f-droid.md`
 
 ## Then
-- [ ] 12. Full test on GitHub, WSL, Windows and the phone
+- [x] 12. Full test on GitHub (run 51449657102), WSL, Windows and the phone, 23 December 2026
 - [ ] 13. New screenshots for the three stores and the Google Play feature graphic, from the finished app
 - [ ] 14. Move the repository to `lawsofbangladesh/apps`, then check the signing secrets. All links already point there and do not work until the move.
 - [ ] 15. Submit to the stores, only when asked

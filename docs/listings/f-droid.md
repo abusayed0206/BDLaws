@@ -18,7 +18,7 @@ Rules checked on 23 December 2026: [inclusion policy](https://f-droid.org/docs/I
 ## Before submitting
 
 - [x] Licence file and `NOTICE.md`
-- [ ] F-Droid workflow: both builds identical, and our signature fits them. Without this, F-Droid signs with its own key, and that cannot be changed later.
+- [x] F-Droid workflow: both builds identical, and our signature fits them (run 51449657102, 23 December 2026). Without this, F-Droid signs with its own key, and that cannot be changed later.
 - [ ] Phone screenshots in `images/phoneScreenshots` for `en-US` and `bn`
 - [ ] Move the repository to `lawsofbangladesh/apps`
 - [ ] Release the tag, with the APK attached
