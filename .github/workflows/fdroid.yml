@@ -126,6 +126,7 @@ jobs:
         if: always()
         with:
           name: fdroid-${{ matrix.replica }}-${{ matrix.versionCode }}
+          overwrite: true # a re-run replaces the file of the failed attempt
           path: |
             out/*.apk
             /home/vagrant/logs/
