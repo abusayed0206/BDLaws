@@ -1,6 +1,6 @@
 name: Release
 
-# One tag builds every platform and publishes a single GitHub Release:
+# One tag builds every platform and prepares a single draft release, visible to nobody until you publish it:
 #   git tag v0.2.0 && git push origin v0.2.0
 # A manual run builds and tests the same files but publishes nothing.
 #
@@ -52,7 +52,7 @@ jobs:
             throw "Expected one NSIS installer and one Store package, found $($nsis.Count) and $($store.Count)"
           }
           Start-Process $nsis[0].FullName -ArgumentList '/S' -Wait
-          $app = Get-ChildItem "$env:LOCALAPPDATA\BDLaws\*.exe" -Exclude uninstall.exe | Select-Object -First 1
+          $app = Get-ChildItem "$env:LOCALAPPDATA\Laws of Bangladesh\*.exe" -Exclude uninstall.exe | Select-Object -First 1
           $process = Start-Process $app.FullName -PassThru
           Start-Sleep 15
           if ($process.HasExited) { throw "The installed app closed by itself" }
@@ -140,12 +140,12 @@ jobs:
       - name: Collect and try the app
         run: |
           mkdir out && cp src-tauri/target/release/bundle/dmg/*.dmg out/
-          app=src-tauri/target/release/bundle/macos/BDLaws.app
+          app="src-tauri/target/release/bundle/macos/Laws of Bangladesh.app"
           codesign --verify --deep --strict "$app"
           open "$app"
           sleep 20
           screencapture -x "macos-$(uname -m).png" || true
-          pgrep -f BDLaws.app
+          pgrep -f "Laws of Bangladesh.app"
       - uses: actions/upload-artifact@v7
         with:
           name: package-${{ matrix.runner }}
@@ -206,6 +206,16 @@ jobs:
           grep -q "^package: name='dev.abusayed.laws'" badging.txt
           target=$(sed -n "s/^targetSdkVersion:'\(.*\)'/\1/p" badging.txt)
           [ "$target" -ge 36 ] # Google Play minimum since August 2026
+      - name: Check 16 KB alignment, which Google Play requires
+        run: |
+          readelf="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          unzip -q out/*.aab 'base/lib/*' -d aab
+          ls aab/base/lib/armeabi-v7a/*.so
+          for library in aab/base/lib/arm64-v8a/*.so; do
+            for alignment in $("$readelf" -lW "$library" | awk '$1 == "LOAD" { print $NF }'); do
+              (( alignment >= 0x4000 )) || { echo "$library is aligned to $alignment"; exit 1; }
+            done
+          done
       # The same key signs the APK here and, inside Play, the store version, so users can switch between them.
       - name: Sign
         env:
@@ -235,9 +245,61 @@ jobs:
             out/*.aab
           if-no-files-found: error
 
+  android-test:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NDK: 29.0.14206865
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: ''
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: |
+          sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' "ndk;$NDK"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: |
+          npm run tauri -- android init --ci
+          npm run tauri -- icon src-tauri/icons/icon.png
+          npm run tauri -- android build --debug --apk --target x86_64 --ci
+          cp "$(find src-tauri/gen/android/app/build/outputs/apk -name '*debug*.apk')" test.apk
+      - name: Let the emulator use the hardware
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: node qa/android_smoke.mjs test.apk screenshots || (adb logcat -d | grep -iE 'rust|panic|fatal|console' | tail -60; exit 1)
+      - uses: actions/upload-artifact@v7
+        if: '!cancelled()'
+        with:
+          name: screenshots-android
+          path: screenshots
+
   publish:
     if: github.event_name == 'push'
-    needs: [windows, linux, macos, android]
+    needs: [windows, linux, macos, android, android-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -253,5 +315,7 @@ jobs:
           cd files
           ls -l
           [ "$(ls | wc -l)" = 12 ] # 2 Windows, 6 Linux, 2 macOS, 2 Android
+          # GitHub replaces spaces in file names, which would not match the checksum list.
+          for file in *' '*; do mv "$file" "${file// /-}"; done
           sha256sum * > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" * -R "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+          gh release create "$GITHUB_REF_NAME" * -R "$GITHUB_REPOSITORY" --verify-tag --generate-notes --draft

@@ -1,4 +1,4 @@
-# BDLaws — Offline-First Bangladeshi Law Reference
+# Laws of Bangladesh — Offline-First Bangladeshi Law Reference
 
 A cross-platform desktop app for browsing, searching, and AI-powered Q&A over all ~1,600 Bangladeshi laws — fully offline after first download.
 

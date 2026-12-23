@@ -80,7 +80,7 @@ export default function Settings() {
   }
 
   return (
-    <div className="min-h-full p-6 lg:p-10">
+    <div className="min-h-full p-4 sm:p-6 lg:p-10">
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="mb-2">
           <h1 className="text-2xl font-semibold text-[var(--text-primary)]">

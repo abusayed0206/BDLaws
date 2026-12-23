@@ -2,6 +2,12 @@ import bdLogo from "../assets/bd.png";
 import flagLogo from "../assets/flag.png";
 import { useLanguage } from "../i18n/LanguageContext";
 
+const items = [
+  { page: "home", icon: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> },
+  { page: "settings", icon: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> },
+  { page: "about", icon: <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg> },
+] as const;
+
 interface SidebarProps {
   activePage: "home" | "settings" | "about";
   onNavigate: (page: "home" | "settings" | "about") => void;
@@ -13,10 +19,17 @@ interface SidebarProps {
 
 export default function Sidebar({ activePage, onNavigate, isCollapsed, onToggleCollapse, theme, onToggleTheme }: SidebarProps) {
   const { language, setLanguage, t } = useLanguage();
+  const themeIcon =
+    theme === "light" ? (
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    ) : (
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    );
 
   return (
+    <>
     <aside
-      className="sticky top-0 left-0 z-20 flex h-screen shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-surface)] transition-all duration-300 ease-in-out"
+      className="max-sm:hidden sticky top-0 left-0 z-20 flex h-screen shrink-0 flex-col border-r border-[var(--border)] bg-[var(--bg-surface)] transition-all duration-300 ease-in-out"
       style={{ width: isCollapsed ? "72px" : "240px" }}
     >
       {/* Logo */}
@@ -27,37 +40,25 @@ export default function Sidebar({ activePage, onNavigate, isCollapsed, onToggleC
           title="Go to Home"
         >
           {!isCollapsed ? (
-            <img src={bdLogo} alt="BDLaws" className="h-8 w-auto object-contain rounded-lg" />
+            <img src={bdLogo} alt="Laws of Bangladesh" className="h-8 w-auto object-contain rounded-lg" />
           ) : (
-            <img src={flagLogo} alt="BDLaws" className="h-8 w-auto object-contain rounded-lg" />
+            <img src={flagLogo} alt="Laws of Bangladesh" className="h-8 w-auto object-contain rounded-lg" />
           )}
         </button>
       </div>
 
       {/* Navigation */}
       <nav className={`flex-1 space-y-2 py-4 ${isCollapsed ? "px-2" : "px-3"}`}>
-        <NavButton
-          icon={<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>}
-          label={t("home")}
-          isActive={activePage === "home"}
-          onClick={() => onNavigate("home")}
-          isCollapsed={isCollapsed}
-        />
-        <NavButton
-          icon={<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>}
-          label={t("settings")}
-          isActive={activePage === "settings"}
-          onClick={() => onNavigate("settings")}
-          isCollapsed={isCollapsed}
-        />
-
-        <NavButton
-          icon={<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>}
-          label={t("about")}
-          isActive={activePage === "about"}
-          onClick={() => onNavigate("about")}
-          isCollapsed={isCollapsed}
-        />
+        {items.map(({ page, icon }) => (
+          <NavButton
+            key={page}
+            icon={icon}
+            label={t(page)}
+            isActive={activePage === page}
+            onClick={() => onNavigate(page)}
+            isCollapsed={isCollapsed}
+          />
+        ))}
       </nav>
 
       {/* Footer / Toggle */}
@@ -76,11 +77,7 @@ export default function Sidebar({ activePage, onNavigate, isCollapsed, onToggleC
             className={`flex h-10 w-full items-center justify-center rounded-lg bg-[var(--brand-surface)] text-[var(--text-secondary)] transition-colors hover:bg-[var(--border)] hover:text-[var(--brand-green)]`}
             title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
           >
-            {theme === "light" ? (
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            ) : (
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-            )}
+            {themeIcon}
             {!isCollapsed && <span className="ml-2 text-sm">{theme === "light" ? t("darkTheme") : t("lightTheme")}</span>}
           </button>
 
@@ -99,6 +96,25 @@ export default function Sidebar({ activePage, onNavigate, isCollapsed, onToggleC
         </div>
       </div>
     </aside>
+
+    {/* Phones: the same buttons as a bottom bar */}
+    <nav className="sm:hidden fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--border)] bg-[var(--bg-surface)] pb-[env(safe-area-inset-bottom,0px)]">
+      {items.map(({ page, icon }) => (
+        <BarButton key={page} label={t(page)} isActive={activePage === page} onClick={() => onNavigate(page)}>
+          {icon}
+        </BarButton>
+      ))}
+      <BarButton
+        label={language === "en" ? "বাংলা" : "English"}
+        onClick={() => setLanguage(language === "en" ? "bn" : "en")}
+      >
+        <span className="text-base font-semibold leading-5">{language === "en" ? "অ" : "A"}</span>
+      </BarButton>
+      <BarButton label={theme === "light" ? t("darkTheme") : t("lightTheme")} onClick={onToggleTheme}>
+        {themeIcon}
+      </BarButton>
+    </nav>
+    </>
   );
 }
 
@@ -131,6 +147,28 @@ function NavButton({ icon, label, isActive, onClick, isCollapsed }: NavButtonPro
       )}
       <span className="text-lg">{icon}</span>
       {!isCollapsed && <span className="truncate">{label}</span>}
+    </button>
+  );
+}
+
+interface BarButtonProps {
+  label: string;
+  isActive?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}
+
+function BarButton({ label, isActive, onClick, children }: BarButtonProps) {
+  return (
+    <button
+      onClick={onClick}
+      aria-current={isActive ? "page" : undefined}
+      className={`flex h-16 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--brand-green)] ${
+        isActive ? "font-medium text-[var(--brand-green)]" : "text-[var(--text-secondary)]"
+      }`}
+    >
+      {children}
+      <span className="max-w-full truncate">{label}</span>
     </button>
   );
 }

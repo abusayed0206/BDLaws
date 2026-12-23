@@ -36,7 +36,7 @@ export default function Toast({ toast, onDismiss }: ToastProps) {
 
   return (
     <div
-      className={`fixed top-4 right-4 z-50 max-w-sm transition-all duration-300 ${
+      className={`fixed top-[calc(1rem+env(safe-area-inset-top,0px))] right-4 z-50 max-w-sm max-sm:left-4 transition-all duration-300 ${
         visible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-2"
       }`}
     >

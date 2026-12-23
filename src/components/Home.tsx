@@ -8,6 +8,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 
 interface HomeProps {
   onSelectAct: (id: number, context?: { volumeTitle?: string }) => void;
+  onOpenList: () => void;
   navAction?: { type: string; timestamp: number; payload?: any } | null;
 }
 
@@ -17,7 +18,7 @@ const TABS: { key: HomeTab; labelKey: string }[] = [
   { key: "year", labelKey: "browseByYear" },
 ];
 
-export default function Home({ onSelectAct, navAction }: HomeProps) {
+export default function Home({ onSelectAct, onOpenList, navAction }: HomeProps) {
   const { t, n, translateTitle } = useLanguage();
   const [activeTab, setActiveTab] = useState<HomeTab>("chronological");
   const [subView, setSubView] = useState<"tabs" | "volume" | "year" | "search">(
@@ -89,11 +90,13 @@ export default function Home({ onSelectAct, navAction }: HomeProps) {
   function handleVolumeSelect(volume: Volume) {
     setSelectedVolume(volume);
     setSubView("volume");
+    onOpenList();
   }
 
   function handleYearSelect(year: number) {
     setSelectedYear(year);
     setSubView("year");
+    onOpenList();
   }
 
   function handleBackToTabs() {
@@ -114,6 +117,7 @@ export default function Home({ onSelectAct, navAction }: HomeProps) {
     setSearchLoading(true);
     setSearchError(null);
     setSearchResults(null);
+    if (subView !== "search") onOpenList();
     setSubView("search");
 
     try {
@@ -127,7 +131,7 @@ export default function Home({ onSelectAct, navAction }: HomeProps) {
   }
 
   return (
-    <div className="min-h-full p-6 lg:p-10">
+    <div className="min-h-full p-4 sm:p-6 lg:p-10">
       <div className="mx-auto max-w-4xl">
         {/* Hero */}
         <div className="mb-10 text-center">
@@ -161,12 +165,12 @@ export default function Home({ onSelectAct, navAction }: HomeProps) {
               onChange={(e) => setQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSearch()}
               placeholder={t("searchPlaceholder")}
-              className="flex-1 bg-transparent px-2 py-3 text-lg text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+              className="min-w-0 flex-1 bg-transparent px-2 py-3 text-lg text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
             />
             <button
               onClick={handleSearch}
               disabled={searchLoading}
-              className="rounded-lg bg-[var(--brand-green)] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[var(--brand-green-dark)] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)] focus-visible:ring-offset-2"
+              className="rounded-lg bg-[var(--brand-green)] px-4 py-3 text-sm font-medium text-white sm:px-6 transition-colors hover:bg-[var(--brand-green-dark)] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)] focus-visible:ring-offset-2"
             >
               {searchLoading ? t("searching") : t("search")}
             </button>

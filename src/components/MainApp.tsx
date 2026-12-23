@@ -12,6 +12,15 @@ import { useLanguage } from "../i18n/LanguageContext";
 
 type Page = "home" | "settings" | "about" | "act";
 
+/** One entry in the browser history, so Android's Back button returns to the previous screen. */
+interface Screen {
+  page: Page;
+  actId?: number;
+  volumeTitle?: string;
+  /** Home shows a volume, a year or search results instead of its tabs. */
+  inList?: boolean;
+}
+
 export default function MainApp() {
   const { t } = useLanguage();
   const [page, setPage] = useState<Page>("home");
@@ -78,26 +87,38 @@ export default function MainApp() {
       .finally(() => setLoading(false));
   }, [page, actId]);
 
+  function show(screen: Screen) {
+    setPage(screen.page);
+    setActId(screen.actId ?? null);
+    setVolumeTitle(screen.volumeTitle);
+    if (screen.page === "home" && !screen.inList) {
+      setNavAction({ type: "reset", timestamp: Date.now() });
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function open(screen: Screen) {
+    history.pushState(screen, "");
+    show(screen);
+  }
+
+  useEffect(() => {
+    const onBack = (event: PopStateEvent) => show(event.state ?? { page: "home" });
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
+  }, []);
+
   function handleSelectAct(id: number, context?: { volumeTitle?: string }) {
-    setActId(id);
-    setVolumeTitle(context?.volumeTitle);
-    setPage("act");
+    open({ page: "act", actId: id, volumeTitle: context?.volumeTitle });
   }
 
   function handleNavigateEvent(action: "goto_year" | "goto_volume", payload: any) {
     setNavAction({ type: action, timestamp: Date.now(), payload });
-    setPage("home");
-    setActId(null);
-    setAct(null);
+    open({ page: "home", inList: true });
   }
 
   function handleNavigate(target: "home" | "settings" | "about") {
-    if (target === "home") {
-      setNavAction({ type: "reset", timestamp: Date.now() });
-    }
-    setPage(target);
-    setActId(null);
-    setAct(null);
+    open({ page: target });
   }
 
   function toggleTheme() {
@@ -124,15 +145,19 @@ export default function MainApp() {
           onToggleTheme={toggleTheme}
         />
 
-        <main className="flex-1 relative min-w-0">
+        <main className="flex-1 relative min-w-0 max-sm:pt-[env(safe-area-inset-top,0px)] max-sm:pb-[calc(4rem+env(safe-area-inset-bottom,0px))]">
 
           <div className={page === "home" ? "block" : "hidden"}>
-          <Home onSelectAct={handleSelectAct} navAction={navAction} />
+          <Home
+            onSelectAct={handleSelectAct}
+            onOpenList={() => history.pushState({ page: "home", inList: true } satisfies Screen, "")}
+            navAction={navAction}
+          />
         </div>
         {page === "settings" && <Settings />}
         {page === "about" && <About />}
         {page === "act" && (
-          <div className="min-h-full p-6 lg:p-10">
+          <div className="min-h-full p-4 sm:p-6 lg:p-10">
             {loading && <ActDetailSkeleton />}
             {!loading && error && (
               <div className="rounded-lg border border-[var(--brand-red)]/20 bg-[var(--brand-red-light)] p-6 text-[var(--brand-red)]">
@@ -150,14 +175,7 @@ export default function MainApp() {
               <ActDetail
                 act={act}
                 volumeTitle={volumeTitle}
-                onBack={(action = "reset") => {
-                  if (action === "reset") {
-                    setNavAction({ type: "reset", timestamp: Date.now() });
-                  }
-                  setPage("home");
-                  setActId(null);
-                  setAct(null);
-                }}
+                onBack={(action = "reset") => open({ page: "home", inList: action === "stay" })}
                 onNavigateAct={(id) => handleSelectAct(id)}
                 onNavigateEvent={handleNavigateEvent}
               />

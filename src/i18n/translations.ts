@@ -83,6 +83,7 @@ export const translations: Translations = {
   refreshDatabase: { en: "Refresh Database", bn: "ডাটাবেস রিফ্রেশ করুন" },
   databaseUpdating: { en: "Updating database, please wait...", bn: "ডাটাবেস আপডেট হচ্ছে, দয়া করে অপেক্ষা করুন..." },
   databaseUpdateSuccess: { en: "Database updated successfully!", bn: "ডাটাবেস সফলভাবে আপডেট হয়েছে!" },
+  downloadSize: { en: "42 MB to download, about 195 MB on your device.", bn: "ডাউনলোড ৪২ মেগাবাইট, ডিভাইসে জায়গা লাগবে প্রায় ১৯৫ মেগাবাইট।" },
   checkingForUpdates: { en: "Checking for updates...", bn: "আপডেট আছে কি না দেখা হচ্ছে..." },
   databaseUpToDate: { en: "You already have the latest database.", bn: "আপনার কাছে সর্বশেষ ডাটাবেসই আছে।" },
   databaseUpdateFailed: { en: "Failed to update database.", bn: "ডাটাবেস আপডেট ব্যর্থ হয়েছে।" },
@@ -109,7 +110,7 @@ export const translations: Translations = {
   developerBio: { en: "Civil Engineering graduate from CUET with a specialization in Structural Engineering and a strong interest in seismic-related research. Combining engineering knowledge with programming skills to develop practical solutions and contribute to research-driven projects.", bn: "চুয়েট থেকে সিভিল ইঞ্জিনিয়ারিংয়ে স্নাতক, স্ট্রাকচারাল ইঞ্জিনিয়ারিংয়ে বিশেষীকরণ এবং সিসমিক-সম্পর্কিত গবেষণায় দৃঢ় আগ্রহ। ব্যবহারিক সমাধান তৈরি করতে এবং গবেষণা-চালিত প্রকল্পগুলোতে অবদান রাখতে প্রোগ্রামিং দক্ষতার সাথে প্রকৌশল জ্ঞানের সমন্বয় করছেন।" },
 
   // First Launch
-  welcome: { en: "Welcome to BDLaws Offline", bn: "বিডি লজ অফলাইনে স্বাগতম" },
+  welcome: { en: "Welcome to Laws of Bangladesh", bn: "বাংলাদেশের আইন অ্যাপে স্বাগতম" },
   lawsOfBD: { en: "Laws of Bangladesh", bn: "বাংলাদেশের আইনসমূহ" },
   downloadingDesc: { en: "Download the Bangladesh Law Database to get started.", bn: "শুরু করতে বাংলাদেশ আইন ডাটাবেস ডাউনলোড করুন।" },
   downloadingState: { en: "Downloading law database...", bn: "আইন ডাটাবেস ডাউনলোড হচ্ছে..." },
@@ -121,7 +122,6 @@ export const translations: Translations = {
   extractingDb: { en: "Extracting...", bn: "এক্সট্রাক্ট করা হচ্ছে..." },
   finishingUp: { en: "Finishing up...", bn: "শেষ করা হচ্ছে..." },
   ready: { en: "Ready to use!", bn: "ব্যবহারের জন্য প্রস্তুত!" },
-  downloadSize: { en: "(~60MB, may take a few moments)", bn: "(~৬০MB, কিছুটা সময় নিতে পারে)" },
 
   // Toast
   dismiss: { en: "Dismiss", bn: "বাতিল করুন" }

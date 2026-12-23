@@ -171,7 +171,7 @@ function ActRow({ act, onClick }: { act: Act; onClick: () => void }) {
       className="flex w-full items-center justify-between gap-4 rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-4 text-left shadow-sm transition-all duration-150 hover:shadow-md hover:border-[var(--brand-green)]/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-green)]"
     >
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-[var(--text-primary)] truncate">
+        <p className="font-semibold text-[var(--text-primary)] sm:truncate">
           {act.title}
         </p>
         <div className="mt-0.5 flex flex-wrap items-center gap-2 text-sm text-[var(--text-secondary)]">

@@ -5,12 +5,12 @@ import { useLanguage } from "../i18n/LanguageContext";
 export default function About() {
   const { t } = useLanguage();
   return (
-    <div className="min-h-full p-6 lg:p-10 flex flex-col items-center">
+    <div className="min-h-full p-4 sm:p-6 lg:p-10 flex flex-col items-center">
       <div className="w-full max-w-2xl flex-1 flex flex-col">
         
         {/* App Info Section */}
         <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm mb-auto">
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight mb-2">BDLaws - {t("about")}</h1>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight mb-2">{t("lawsOfBD")}</h1>
           <p className="text-[var(--text-secondary)] mb-4">
             v{version} — {t("appSubtitle")}
           </p>

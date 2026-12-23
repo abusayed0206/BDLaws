@@ -121,7 +121,7 @@ export default function FirstLaunch({ onComplete }: Props) {
       `}</style>
 
       <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-8">
+        <div className="max-w-md w-full bg-white rounded-lg shadow-lg p-6 sm:p-8">
           {/* ── Logo icon ──────────────────────────────────────── */}
           <div className="flex justify-center mb-6">
             <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg flex items-center justify-center shadow-lg">
@@ -157,6 +157,9 @@ export default function FirstLaunch({ onComplete }: Props) {
             >
               {t("startDownload")}
             </button>
+          )}
+          {state === "idle" && (
+            <p className="mt-3 text-center text-sm text-gray-500">{t("downloadSize")}</p>
           )}
 
           {/* ── Downloading state ──────────────────────────────── */}
