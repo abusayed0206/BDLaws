@@ -18,9 +18,9 @@ export default function Sidebar({ activePage, onNavigate, theme, onToggleTheme }
   const { language, setLanguage, t } = useLanguage();
   const themeIcon =
     theme === "light" ? (
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
     ) : (
-      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
     );
   const languageButton = (
     <NavButton
@@ -28,7 +28,7 @@ export default function Sidebar({ activePage, onNavigate, theme, onToggleTheme }
       label={language === "en" ? "বাংলা" : "English"}
       onClick={() => setLanguage(language === "en" ? "bn" : "en")}
     >
-      <span className="text-base font-semibold leading-5">{language === "en" ? "অ" : "A"}</span>
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
     </NavButton>
   );
   const themeButton = (
@@ -57,18 +57,12 @@ export default function Sidebar({ activePage, onNavigate, theme, onToggleTheme }
       </aside>
 
       {/* Phones: the same buttons as a bottom bar, Home in the middle */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[var(--border)] bg-[var(--bg-surface)] pb-[env(safe-area-inset-bottom,0px)] sm:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex bg-[var(--bg-surface)] px-1 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-2px_16px_rgb(0_0_0/0.07)] sm:hidden">
         {themeButton}
         {languageButton}
         {items.map(({ page, icon }) => (
           <NavButton key={page} name={page} label={t(page)} isActive={activePage === page} onClick={() => onNavigate(page)}>
-            {page === "home" ? (
-              <span className="-mt-2.5 -mb-0.5 flex h-8 w-14 items-center justify-center rounded-lg bg-[var(--brand-green)] text-[var(--on-brand)]">
-                {icon}
-              </span>
-            ) : (
-              icon
-            )}
+            {icon}
           </NavButton>
         ))}
       </nav>
@@ -90,13 +84,20 @@ function NavButton({ name, label, isActive, onClick, children }: NavButtonProps)
       data-test={`nav-${name}`}
       onClick={onClick}
       aria-current={isActive ? "page" : undefined}
-      className={`flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-xs -outline-offset-2 transition-colors max-sm:flex-1 ${
+      className={`group flex h-16 min-w-0 flex-col items-center justify-center gap-1 px-1 text-xs font-medium -outline-offset-2 transition-colors [-webkit-tap-highlight-color:transparent] max-sm:flex-1 ${
         isActive
-          ? "font-semibold text-[var(--brand-green)] sm:bg-[var(--brand-green-light)]"
+          ? "text-[var(--brand-green)] sm:bg-[var(--brand-green-light)]"
           : "text-[var(--text-secondary)] hover:text-[var(--brand-green)]"
       }`}
     >
-      {children}
+      {/* On phones a soft shape behind the icon marks the open page and answers a touch */}
+      <span
+        className={`flex items-center justify-center transition-colors max-sm:h-8 max-sm:w-14 max-sm:rounded-full ${
+          isActive ? "max-sm:bg-[var(--brand-green-light)]" : "max-sm:group-active:bg-[var(--border)]"
+        }`}
+      >
+        {children}
+      </span>
       <span className="max-w-full truncate">{label}</span>
     </button>
   );

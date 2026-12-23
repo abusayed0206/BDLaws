@@ -53,8 +53,8 @@ export const translations: Translations = {
 
   // Settings
   theme: { en: "Theme", bn: "থিম" },
-  lightTheme: { en: "Light Theme", bn: "লাইট থিম" },
-  darkTheme: { en: "Dark Theme", bn: "ডার্ক থিম" },
+  lightTheme: { en: "Light", bn: "লাইট" },
+  darkTheme: { en: "Dark", bn: "ডার্ক" },
   fontPreference: { en: "Font Preference", bn: "ফন্ট পছন্দ" },
   databaseUpdateSuccess: { en: "Database updated successfully!", bn: "ডাটাবেস সফলভাবে আপডেট হয়েছে!" },
   downloadSize: { en: "42 MB to download, about 195 MB on your device.", bn: "ডাউনলোড ৪২ মেগাবাইট, ডিভাইসে জায়গা লাগবে প্রায় ১৯৫ মেগাবাইট।" },
