@@ -22,20 +22,19 @@
     "msix:init": "tauri-windows-bundle init"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-opener": "^2",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "@tauri-apps/api": "^2.13.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@choochmeque/tauri-windows-bundle": "^0.1.28",
-    "@tailwindcss/vite": "^4.3.3",
-    "@tauri-apps/cli": "^2",
-    "@types/node": "^26.1.2",
+    "@choochmeque/tauri-windows-bundle": "^0.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^26.6.12",
     "tailwindcss": "^4.3.3",
-    "typescript": "~7.0.2",
-    "vite": "^8.2.0"
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5"
   }
 }

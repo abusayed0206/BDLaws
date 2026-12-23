@@ -1,8 +1,6 @@
-mod ai;
 mod db;
 mod download;
 mod queries;
-mod secrets;
 mod updater;
 
 /// Back on Android's first screen.
@@ -28,11 +26,6 @@ pub fn run() {
             queries::list_acts_by_volume,
             queries::list_acts_by_year,
             queries::list_years,
-            secrets::save_api_key,
-            secrets::get_api_key,
-            secrets::delete_api_key,
-            secrets::has_api_key,
-            ai::ask_ai,
             updater::check_for_update,
             updater::perform_update,
         ])
