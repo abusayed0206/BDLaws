@@ -55,7 +55,10 @@ jobs:
           $app = Get-ChildItem "$env:LOCALAPPDATA\Laws of Bangladesh\*.exe" -Exclude uninstall.exe | Select-Object -First 1
           $process = Start-Process $app.FullName -PassThru
           Start-Sleep 15
+          $process.Refresh()
           if ($process.HasExited) { throw "The installed app closed by itself" }
+          if (!$process.MainWindowTitle) { throw "The installed app shows no window" }
+          Write-Host "Window title: $($process.MainWindowTitle)"
           New-Item -ItemType Directory out | Out-Null
           $nsis + $store | Copy-Item -Destination out
       - uses: actions/upload-artifact@v7
@@ -86,7 +89,7 @@ jobs:
           workspaces: src-tauri
       - run: |
           sudo apt-get update -q
-          sudo apt-get install -qy libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils libfuse2 xvfb imagemagick
+          sudo apt-get install -qy libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils libfuse2 xvfb webkit2gtk-driver
       - run: npm ci
       - run: npm run tauri -- build --ci --bundles deb,rpm,appimage
       - name: Collect and try the packages
@@ -96,13 +99,10 @@ jobs:
           mkdir out
           cp src-tauri/target/release/bundle/{deb/*.deb,rpm/*.rpm,appimage/*.AppImage} out/
           [ "$(ls out | wc -l)" = 3 ]
-          try() {
-            xvfb-run -a sh -c '"$1" & app=$!; sleep 20; import -window root "$2"; kill -0 $app' _ "$1" "$2"
-          }
           chmod +x out/*.AppImage
-          try "$PWD"/out/*.AppImage appimage.png
+          xvfb-run -a node qa/linux_smoke.mjs out/*.AppImage appimage
           sudo apt-get install -qy ./out/*.deb
-          try /usr/bin/bdlaws deb.png
+          xvfb-run -a node qa/linux_smoke.mjs /usr/bin/bdlaws deb
       - uses: actions/upload-artifact@v7
         with:
           name: package-linux-${{ matrix.arch }}
@@ -290,7 +290,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          script: node qa/android_smoke.mjs test.apk screenshots || (adb logcat -d | grep -iE 'rust|panic|fatal|console' | tail -60; exit 1)
+          script: node qa/android_smoke.mjs test.apk screenshots || (adb logcat -d | grep -iE 'panic|fatal|F DEBUG|console' | tail -60; exit 1)
       - uses: actions/upload-artifact@v7
         if: '!cancelled()'
         with:

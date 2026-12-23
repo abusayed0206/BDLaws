@@ -49,16 +49,25 @@ const js = (expression) =>
       exceptionDetails ? reject(new Error(exceptionDetails.exception.description)) : resolve(result.value);
     };
     socket.addEventListener("message", onMessage);
+    setTimeout(() => reject(new Error("The app stopped answering")), 15000);
     socket.send(JSON.stringify({ id: mine, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
   });
+// Real taps, not click(): the WebView skips history entries that were made without one.
+async function tap(expression) {
+  const point = await js(`{
+    const box = (${expression}).getBoundingClientRect();
+    [(box.x + box.width / 2) * devicePixelRatio, (box.y + box.height / 2) * devicePixelRatio].join(" ");
+  }`);
+  adb("shell", "input", "tap", ...point.split(" ").map((n) => String(Math.round(Number(n)))));
+}
 const rows = "document.querySelectorAll('main button p.font-semibold').length";
 const back = () => adb("shell", "input", "keyevent", "KEYCODE_BACK");
 
 await until("the download button", 30, () => js("!!document.querySelector('button')"));
 shot("1-first-launch");
-await js("document.querySelector('button').click()");
+await tap("document.querySelector('button')");
 await until("the database", 420, () => js("!!document.querySelector('.bg-green-100')"));
-await js("document.querySelector('.bg-green-100').closest('.text-center').querySelector('button').click()");
+await tap("document.querySelector('.bg-green-100').closest('.text-center').querySelector('button')");
 
 await until("the list of laws", 30, () => js(`${rows} > 5`));
 shot("2-home");
@@ -71,21 +80,22 @@ await js(`{
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }`);
 await sleep(500);
-await js("document.querySelector('main input + button').click()");
+await tap("document.querySelector('main input + button')");
 await until("search results", 30, () => js("document.querySelector('main').innerText.includes('তথ্য অধিকার আইন')"));
 shot("3-search");
 back();
-await until("the list after Back from search", 15, () => js(`${rows} > 5`));
+await until("the list after Back from search", 15, () => js(`${rows} > 5 && !document.querySelector("main").innerText.includes("ব্রাউজে ফিরে যান")`));
+if (!running()) throw new Error("Back from search closed the app");
 
-await js("document.querySelector('main button p.font-semibold').closest('button').click()");
-await until("an open law", 30, () => js("document.querySelectorAll('main h1').length > 1 && document.querySelector('main').innerText.length > 300"));
+await tap("document.querySelector('main button p.font-semibold').closest('button')");
+await until("an open law", 30, () => js("document.querySelector('main').lastElementChild.innerText.length > 300 && document.querySelector('main input').offsetParent === null"));
 await sleep(1000);
 shot("4-law");
 back();
 await until("the list after Back from a law", 15, () => js("document.querySelector('main input')?.offsetParent !== null"));
 if (!running()) throw new Error("Back closed the app");
 
-await js("document.querySelectorAll('nav.fixed button')[1].click()");
+await tap("document.querySelectorAll('nav.fixed button')[1]");
 await until("Settings", 15, () => js("!!document.querySelector('#font-select')"));
 shot("5-settings");
 console.log("Android app works: download, search, reading, Back and settings");
