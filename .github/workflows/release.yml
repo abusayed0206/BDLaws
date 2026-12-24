@@ -64,6 +64,10 @@ jobs:
           if ($manifest.Package.Identity.Name -ne 'abusayed.dev.BDLaws') {
             throw "The Store package has the ID $($manifest.Package.Identity.Name)"
           }
+          # Partner Center accepts only a name that is reserved for this product.
+          if ($manifest.Package.Properties.DisplayName -ne 'Laws of Bangladesh | BDLaws') {
+            throw "The Store package has the name $($manifest.Package.Properties.DisplayName)"
+          }
           Start-Process $nsis[0].FullName -ArgumentList '/S' -Wait
           # The runner is an administrator, where WebView2 may ignore the environment variable the test sets.
           foreach ($root in 'HKCU:', 'HKLM:') {
