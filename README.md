@@ -9,11 +9,9 @@ Search and read more than 1,600 laws of Bangladesh in Bangla and English, withou
 
 ## Get the app
 
-<a href="https://apps.microsoft.com/detail/9PN0C9GTFFCK"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="180" alt="Get it from Microsoft"></a>
-
 | Device | Download |
 |---|---|
-| <img src="docs/icons/windows.svg" width="18" alt=""> Windows 10 and 11 | [Microsoft Store](https://apps.microsoft.com/detail/9PN0C9GTFFCK), or the [installer (`.exe`)](https://github.com/lawsofbangladesh/apps/releases/latest) |
+| <img src="docs/icons/windows.svg" width="18" alt=""> Windows 10 and 11 | <a href="https://apps.microsoft.com/detail/9PN0C9GTFFCK"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="150" alt="Get it from Microsoft"></a><br>or the [installer (`.exe`)](https://github.com/lawsofbangladesh/apps/releases/latest) |
 | <img src="docs/icons/android.svg" width="18" alt=""> Android 7 and later | [APK](https://github.com/lawsofbangladesh/apps/releases/latest) |
 | <img src="docs/icons/linux.svg" width="18" alt=""> Linux | [`.deb`, `.rpm` or `.AppImage`](https://github.com/lawsofbangladesh/apps/releases/latest) |
 | <img src="docs/icons/apple.svg" width="18" alt=""> macOS | [`.dmg` for Apple Silicon or Intel](https://github.com/lawsofbangladesh/apps/releases/latest) |
