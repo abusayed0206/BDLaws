@@ -1,7 +1,7 @@
 {
   "name": "bdlaws",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -22,19 +22,19 @@
     "msix:init": "tauri-windows-bundle init"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2",
-    "@tauri-apps/plugin-opener": "^2",
-    "react": "^19",
-    "react-dom": "^19",
-    "@types/react": "^19",
-    "@types/react-dom": "^19"
+    "@tauri-apps/api": "^2.13.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2",
-    "@types/node": "^26",
-    "vite": "^8.1.4",
-    "typescript": "~7.0.2",
-    "@choochmeque/tauri-windows-bundle": "^0.1.28",
-    "@tailwindcss/vite": "^4"
+    "@choochmeque/tauri-windows-bundle": "^0.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^26.6.12",
+    "tailwindcss": "^4.3.3",
+    "typescript": "~7.1.2",
+    "vite": "^8.4.5"
   }
 }

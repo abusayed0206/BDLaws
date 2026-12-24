@@ -1,78 +1,51 @@
-import avatar from "../assets/sayed.avif";
+import { version } from "../../package.json";
 import { useLanguage } from "../i18n/LanguageContext";
+import Panel from "./Panel";
+
+const LINKS = [
+  { labelKey: "lawsWebsite", text: "laws.sayed.app", href: "https://laws.sayed.app" },
+  { labelKey: "sourceCode", text: "github.com/lawsofbangladesh/apps", href: "https://github.com/lawsofbangladesh/apps" },
+  { labelKey: "privacyPolicy", text: "laws.sayed.app/privacy", href: "https://laws.sayed.app/privacy" },
+];
+
+const AUTHOR_LINKS = [
+  { labelKey: "authorWebsite", text: "sayed.app", href: "https://sayed.app" },
+  { labelKey: "help", text: "hello@sayed.app", href: "mailto:hello@sayed.app" },
+];
 
 export default function About() {
+  const { t, n } = useLanguage();
+  return (
+    <div className="page">
+      <h1 className="text-2xl font-semibold text-[var(--text-primary)]">{t("lawsOfBD")}</h1>
+      <p className="mt-1 mb-6 text-[var(--text-secondary)]">{t("appVersion", { version: n(version) })}</p>
+
+      <Panel title={t("aboutApp")} description={t("appSubtitle")}>
+        <Links links={LINKS} />
+        <p className="mt-5 text-sm text-[var(--text-tertiary)]">{t("disclaimer")}</p>
+      </Panel>
+
+      <Panel title="Abu Sayed" description={t("developerBio")}>
+        <Links links={AUTHOR_LINKS} />
+      </Panel>
+    </div>
+  );
+}
+
+function Links({ links }: { links: typeof LINKS }) {
   const { t } = useLanguage();
   return (
-    <div className="min-h-full p-6 lg:p-10 flex flex-col items-center">
-      <div className="w-full max-w-2xl flex-1 flex flex-col">
-        
-        {/* App Info Section */}
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm mb-auto">
-          <h1 className="text-2xl font-bold text-[var(--text-primary)] tracking-tight mb-2">BDLaws - {t("about")}</h1>
-          <p className="text-[var(--text-secondary)] mb-4">
-            v0.1.0 — {t("appSubtitle")}
-          </p>
-          <p className="text-sm text-[var(--text-tertiary)]">
-            {t("lawsSourcedFrom")}
-            <a
-              href="https://laws.sayed.app"
-              className="font-medium text-[var(--brand-green)] transition-colors hover:text-[var(--text-on-green-light)] dark:hover:text-white hover:underline"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              laws.sayed.app
+    <dl className="space-y-3">
+      {links.map(({ labelKey, text, href }) => (
+        <div key={href} className="sm:flex">
+          <dt className="shrink-0 text-[var(--text-tertiary)] sm:w-48">{t(labelKey)}</dt>
+          <dd className="break-all">
+            <a href={href} target="_blank" rel="noopener noreferrer" className="link">
+              {text}
             </a>
-          </p>
+          </dd>
         </div>
-
-        {/* Developer Profile Section */}
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--bg-surface)] p-6 shadow-sm flex flex-col gap-6 items-center text-center my-auto">
-          <img 
-            src={avatar}
-            alt="Abu Sayed" 
-            className="w-32 h-32 rounded-lg object-cover shadow-sm ring-1 ring-[var(--border)] shrink-0"
-          />
-          <div className="space-y-3 flex flex-col items-center w-full">
-            <div>
-              <h2 className="text-xl font-bold text-[var(--text-primary)]">Abu Sayed</h2>
-              <p className="text-sm font-medium text-[var(--brand-green)] dark:text-emerald-400">{t("developerTitle")}</p>
-            </div>
-            
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed max-w-lg text-center">
-              {t("developerBio")}
-            </p>
-
-            <div className="pt-4 flex flex-col items-center gap-3 w-full max-w-[200px] text-sm font-medium">
-              <a 
-                href="https://sayed.dev" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="w-full py-2 px-4 rounded-md border border-[var(--border)] bg-[var(--bg-surface-hover)] hover:border-[var(--brand-green)] hover:text-[var(--brand-green)] transition-all"
-              >
-                Website
-              </a>
-              <a 
-                href="https://github.com/abusayed0206" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="w-full py-2 px-4 rounded-md border border-[var(--border)] bg-[var(--bg-surface-hover)] hover:border-[var(--brand-green)] hover:text-[var(--brand-green)] transition-all"
-              >
-                GitHub
-              </a>
-              <a 
-                href="https://www.linkedin.com/in/abu-sayed-ce" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="w-full py-2 px-4 rounded-md border border-[var(--border)] bg-[var(--bg-surface-hover)] hover:border-[var(--brand-green)] hover:text-[var(--brand-green)] transition-all"
-              >
-                LinkedIn
-              </a>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
+      ))}
+    </dl>
   );
 }

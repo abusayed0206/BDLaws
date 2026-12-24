@@ -1,15 +1,12 @@
-mod ai;
 mod db;
 mod download;
 mod queries;
-mod secrets;
-mod update;
 mod updater;
 
-// Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
+/// Back on Android's first screen.
 #[tauri::command]
-fn greet(name: &str) -> String {
-    format!("Hello, {}! You've been greeted from Rust!", name)
+fn close_app(app: tauri::AppHandle) {
+    app.exit(0);
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -17,7 +14,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![
-            greet,
+            close_app,
             download::download_laws,
             download::export_database,
             queries::check_db_ready,
@@ -29,14 +26,8 @@ pub fn run() {
             queries::list_acts_by_volume,
             queries::list_acts_by_year,
             queries::list_years,
-            update::perform_update,
-            secrets::save_api_key,
-            secrets::get_api_key,
-            secrets::delete_api_key,
-            secrets::has_api_key,
-            ai::ask_ai,
             updater::check_for_update,
-            updater::notify_update_available,
+            updater::perform_update,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

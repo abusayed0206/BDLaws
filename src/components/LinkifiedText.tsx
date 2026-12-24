@@ -6,7 +6,17 @@ interface LinkifiedTextProps {
 }
 
 const LINK_REGEX = /\[([^\]]+)\]\(\/laws\/act-(\d+)(?:\s+"[^"]*")?\)/g;
+/** Characters that markdown escapes, such as 1\\. */
+const ESCAPED_REGEX = /\\([\\`*_{}[\]()#+\-.!>~|])/g;
 const BOLD_REGEX = /\*\*([^*]+)\*\*/g;
+
+/** A search result shows a piece of the text, where links and headings are only noise. */
+export function cleanSnippet(snippet: string) {
+  return snippet
+    .replace(/\]\(\/laws\/[^)]*\)/g, "]")
+    .replace(/^#{1,6} +/gm, "")
+    .replace(ESCAPED_REGEX, "$1");
+}
 
 export default function LinkifiedText({ text, onActClick }: LinkifiedTextProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -22,6 +32,10 @@ export default function LinkifiedText({ text, onActClick }: LinkifiedTextProps) 
     
     // Support basic markdown bolding
     processed = processed.replace(BOLD_REGEX, '<strong>$1</strong>');
+
+    // Chapter headings (## Chapter I) and escaped characters (1\\.) are also markdown
+    processed = processed.replace(/^#{1,6} +(.+)$/gm, '<strong class="text-[var(--text-primary)]">$1</strong>');
+    processed = processed.replace(ESCAPED_REGEX, "$1");
     
     return processed;
   }, [text]);

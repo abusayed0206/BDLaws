@@ -1,6 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "BDLaws",
+  "productName": "Laws of Bangladesh",
+  "mainBinaryName": "LawsofBangladesh",
   "identifier": "abusayed.dev.BDLaws",
   "bundle": {
     "publisher": "CN=8EA73F0A-0DC1-449F-A896-493A34649C49",

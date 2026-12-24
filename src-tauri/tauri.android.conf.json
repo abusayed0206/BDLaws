@@ -1,0 +1,9 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Laws of BD",
+  "bundle": {
+    "android": {
+      "versionCode": 2000
+    }
+  }
+}

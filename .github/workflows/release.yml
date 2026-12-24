@@ -1,97 +1,460 @@
-name: Build and Release
+name: Release
 
-# Builds a Windows NSIS installer + an (unsigned) MSIX bundle for the
-# Microsoft Store, then publishes a GitHub Release with both artifacts.
+# One tag builds every platform and prepares a single draft release, visible to nobody until you publish it:
+#   git tag v0.2.0 && git push origin v0.2.0
+# A manual run builds and tests the same files but publishes nothing.
 #
-# Triggers:
-#   - Push of a tag matching `v*`  (e.g. v1.0.0)
-#   - Manual run from the Actions tab (workflow_dispatch)
-#
-# This template targets x64 only. To add arm64, see the README.
+# Store uploads stay manual: the .msixbundle goes to Partner Center, the .aab to Play Console.
 
 on:
   push:
-    tags:
-      - 'v*'
+    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      fdroid:
+        description: Also build twice the way F-Droid does (slow)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  build:
-    permissions:
-      contents: write
-    runs-on: windows-latest
-
-    # Build optimizations are driven by src-tauri/.cargo/config.toml
-    # (lld linker + static CRT) and Cargo.toml [profile.release]
-    # (LTO, codegen-units=1, opt-level=s, strip, panic=abort).
-    # These env vars add a few CI-specific tweaks.
-    env:
-      CARGO_INCREMENTAL: "0"       # LTO + incremental don't mix; cargo disables it anyway, but be explicit
-      CARGO_NET_RETRY: "5"         # Retry flaky crate downloads
-      RUSTUP_MAX_ROOT_SIZE: "2GB"  # Headroom for multi-arch toolchains
-
+  version:
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+      - run: node scripts/check-listings.mjs
+      - run: node scripts/check-version.mjs ${{ github.event_name == 'push' && '"$GITHUB_REF_NAME"' || '' }}
 
-      - name: Setup Node
-        uses: actions/setup-node@v7
+  windows:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
-
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
-
-      - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-
-      - name: Install frontend dependencies
-        run: npm ci
-
-      # ----------------------------------------------------------------
-      # NSIS installer (.exe) — convenient sideload installer.
-      # Drop this step if you only want the MSIX bundle.
-      # ----------------------------------------------------------------
-      - name: Build Tauri app (NSIS)
-        uses: tauri-apps/tauri-action@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          args: --bundles nsis --target x86_64-pc-windows-msvc
-
-      # ----------------------------------------------------------------
-      # MSIX bundle for the Microsoft Store.
-      # Produces an UNSIGNED .msixbundle (Store re-signs on submission).
-      # x64 only — add `,arm64` and install the aarch64 target for multi-arch.
-      # ----------------------------------------------------------------
-      - name: Build Store MSIX bundle
-        run: npm run msix:build -- --runner npm
-
-      - name: Locate built artifacts
-        id: find_artifacts
+          cache-on-failure: true
+      - run: npm ci
+      # tauri.windows.conf.json keeps the ID that the Microsoft Store already knows; only the Store package may use it.
+      - run: npm run tauri -- build --ci --target x86_64-pc-windows-msvc --bundles nsis --config src-tauri/tauri.nsis.conf.json
+      - run: npm run msix:build -- --arch x64 --runner npm
+      - name: Collect and try the installer
         shell: pwsh
         run: |
-          $nsis = Get-ChildItem -Path src-tauri/target/release/bundle/nsis/*.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          $msix = Get-ChildItem -Path src-tauri/target/msix/*.msixbundle -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $msix) {
-            $msix = Get-ChildItem -Path src-tauri/target/msix/*.msix -ErrorAction SilentlyContinue | Select-Object -First 1
+          $nsis = @(Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe)
+          $store = @(Get-ChildItem src-tauri/target/msix/*.msixbundle)
+          if ($nsis.Count -ne 1 -or $store.Count -ne 1) {
+            throw "Expected one NSIS installer and one Store package, found $($nsis.Count) and $($store.Count)"
           }
-          if ($nsis) { "NSIS_FILE=$($nsis.FullName)" >> $env:GITHUB_ENV }
-          if ($msix) { "MSIX_FILE=$($msix.FullName)" >> $env:GITHUB_ENV }
-
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v3
+          # Another ID would make the Store refuse the package as an update.
+          [xml]$manifest = Get-Content (Get-ChildItem src-tauri/target/appx/x64/AppxManifest.xml).FullName
+          if ($manifest.Package.Identity.Name -ne 'abusayed.dev.BDLaws') {
+            throw "The Store package has the ID $($manifest.Package.Identity.Name)"
+          }
+          # Partner Center accepts only a name that is reserved for this product.
+          if ($manifest.Package.Properties.DisplayName -ne 'Laws of Bangladesh | BDLaws') {
+            throw "The Store package has the name $($manifest.Package.Properties.DisplayName)"
+          }
+          Start-Process $nsis[0].FullName -ArgumentList '/S' -Wait
+          # The runner is an administrator, where WebView2 may ignore the environment variable the test sets.
+          foreach ($root in 'HKCU:', 'HKLM:') {
+            $key = "$root\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+            New-Item $key -Force | Out-Null
+            New-ItemProperty $key -Name LawsofBangladesh.exe -Value '--remote-debugging-port=9333' -Force | Out-Null
+          }
+          node qa/windows_smoke.mjs "$env:LOCALAPPDATA\Laws of Bangladesh\LawsofBangladesh.exe" windows
+          if ($LASTEXITCODE) { exit 1 }
+          New-Item -ItemType Directory out | Out-Null
+          $nsis + $store | Copy-Item -Destination out
+      - uses: actions/upload-artifact@v7
         with:
-          draft: false
-          prerelease: false
-          generate_release_notes: true
-          files: |
-            ${{ env.NSIS_FILE }}
-            ${{ env.MSIX_FILE }}
+          name: package-windows
+          path: out/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: '!cancelled()'
+        with:
+          name: screenshots-windows
+          path: '*.png'
+          if-no-files-found: ignore
+
+  linux:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Ubuntu with WebKitGTK 4.1, so the packages also run on older systems.
+        include:
+          - { arch: x64, runner: ubuntu-22.04 }
+          - { arch: arm64, runner: ubuntu-22.04-arm }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy libwebkit2gtk-4.1-dev librsvg2-dev patchelf xdg-utils libfuse2 xvfb webkit2gtk-driver
+      - run: npm ci
+      - run: npm run tauri -- build --ci --bundles deb,rpm,appimage
+      - name: Collect and try the packages
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          mkdir out
+          cp src-tauri/target/release/bundle/{deb/*.deb,rpm/*.rpm,appimage/*.AppImage} out/
+          [ "$(ls out | wc -l)" = 3 ]
+          chmod +x out/*.AppImage
+          xvfb-run -a node qa/linux_smoke.mjs out/*.AppImage appimage
+      - uses: actions/upload-artifact@v7
+        if: '!cancelled()' # also when a test failed, to look into it
+        with:
+          name: package-linux-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: '!cancelled()'
+        with:
+          name: screenshots-linux-${{ matrix.arch }}
+          path: '*.png'
+
+  # The packages as people get them, on newer systems than the one they were built on.
+  linux-test:
+    needs: linux
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      APPIMAGE_EXTRACT_AND_RUN: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v8
+        with:
+          name: package-linux-${{ matrix.arch }}
+          path: out
+      - run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy webkit2gtk-driver xvfb imagemagick
+          chmod +x out/*.AppImage
+      # Before the deb, whose dependencies would hide anything missing from the AppImage.
+      - run: |
+          xvfb-run -a -s '-screen 0 1280x800x24' bash qa/linux_window.sh out/*.AppImage window-appimage.png
+          xvfb-run -a node qa/linux_smoke.mjs out/*.AppImage appimage
+      - if: '!cancelled()'
+        run: |
+          rm -rf ~/.local/share/app.sayed.laws
+          sudo apt-get install -qy ./out/*.deb
+          xvfb-run -a -s '-screen 0 1280x800x24' bash qa/linux_window.sh /usr/bin/bdlaws window-deb.png
+          xvfb-run -a node qa/linux_smoke.mjs /usr/bin/bdlaws deb
+          sudo apt-get remove -qy laws-of-bangladesh
+          test ! -e /usr/bin/bdlaws
+      - name: The rpm on Fedora
+        if: '!cancelled()'
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work fedora:latest sh -c \
+            'dnf install -qy ./out/*.rpm nodejs /usr/bin/WebKitWebDriver /usr/bin/xvfb-run && xvfb-run -a node qa/linux_smoke.mjs /usr/bin/bdlaws rpm'
+      - uses: actions/upload-artifact@v7
+        if: '!cancelled()'
+        with:
+          name: screenshots-linux-test-${{ matrix.arch }}
+          path: '*.png'
+
+  macos:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        # One .dmg for Apple Silicon and one for Intel, each built and tried on its own kind of Mac.
+        runner: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+      - run: npm ci
+      # "-" signs without an Apple account; Apple Silicon refuses to run unsigned apps.
+      - run: npm run tauri -- build --ci --bundles app,dmg
+        env:
+          APPLE_SIGNING_IDENTITY: '-'
+      - name: Collect and try the app
+        run: |
+          mkdir out && cp src-tauri/target/release/bundle/dmg/*.dmg out/
+          bash qa/macos_smoke.sh out/*.dmg "$(uname -m)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.runner }}
+          path: out/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: '!cancelled()'
+        with:
+          name: screenshots-${{ matrix.runner }}
+          path: '*.png'
+          if-no-files-found: ignore
+
+  android:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TOOLS: 37.0.0
+      NDK: 29.0.14206865
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: src-tauri/Cargo.lock
+      - uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: ''
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/${{ env.NDK }}
+            /usr/local/lib/android/sdk/platforms/android-37.0
+            /usr/local/lib/android/sdk/build-tools/37.0.0
+          key: android-sdk-37.0-${{ env.NDK }}
+      - name: Install Android SDK and NDK
+        run: |
+          sdkmanager 'platforms;android-37.0' "build-tools;$BUILD_TOOLS" "ndk;$NDK"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+      - run: npm ci
+      # The Android project holds nothing hand-written, so it is generated here instead of committed.
+      - run: |
+          sh scripts/android-init.sh
+          # Maven sometimes answers "Too Many Requests"
+          npm run tauri -- android build --apk --aab --target aarch64 armv7 --ci || { sleep 90; npm run tauri -- android build --apk --aab --target aarch64 armv7 --ci; }
+      - name: Collect and check the packages
+        run: |
+          mkdir out
+          version=$(jq -r .version src-tauri/tauri.conf.json)
+          outputs=src-tauri/gen/android/app/build/outputs
+          cp "$(find $outputs/apk -name '*release*.apk')" "out/laws-of-bangladesh-$version.apk"
+          cp "$(find $outputs/bundle -name '*.aab')" "out/laws-of-bangladesh-$version.aab"
+          tools="$ANDROID_HOME/build-tools/$BUILD_TOOLS"
+          "$tools/zipalign" -c -P 16 4 out/*.apk
+          "$tools/aapt2" dump badging out/*.apk | tee badging.txt | head -3
+          grep -q "^package: name='app.sayed.laws'" badging.txt
+          target=$(sed -n "s/^targetSdkVersion:'\(.*\)'/\1/p" badging.txt)
+          [ "$target" -ge 36 ] # Google Play minimum since August 2026
+      - name: Check 16 KB alignment, which Google Play requires
+        run: |
+          readelf="$NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          unzip -q out/*.aab 'base/lib/*' -d aab
+          ls aab/base/lib/armeabi-v7a/*.so
+          for library in aab/base/lib/arm64-v8a/*.so; do
+            for alignment in $("$readelf" -lW "$library" | awk '$1 == "LOAD" { print $NF }'); do
+              (( alignment >= 0x4000 )) || { echo "$library is aligned to $alignment"; exit 1; }
+            done
+          done
+      # The same key signs the APK here and, inside Play, the store version, so users can switch between them.
+      - name: Sign
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || { echo "::error::Android signing secrets are missing"; exit 1; }
+            echo "::warning::No signing secrets, so these Android files are unsigned and cannot be installed"
+            exit 0
+          fi
+          umask 077
+          key="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$key"
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" sign --ks "$key" --ks-key-alias "$ALIAS" \
+            --ks-pass env:PASSWORD --key-pass env:PASSWORD --alignment-preserved true out/*.apk
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" verify --print-certs out/*.apk
+          jarsigner -keystore "$key" -storepass:env PASSWORD -keypass:env PASSWORD out/*.aab "$ALIAS"
+          jarsigner -verify out/*.aab | grep 'jar verified'
+      # Releases get the APK from the android-apk job instead.
+      - if: github.event_name == 'push' || inputs.fdroid
+        run: rm out/*.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-android
+          path: |
+            out/*.apk
+            out/*.aab
+          if-no-files-found: error
+
+  android-test:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      NDK: 29.0.14206865
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+          cache-dependency-path: src-tauri/Cargo.lock
+      - uses: android-actions/setup-android@v4.0.4
+        with:
+          packages: ''
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /usr/local/lib/android/sdk/ndk/${{ env.NDK }}
+            /usr/local/lib/android/sdk/platforms/android-37.0
+            /usr/local/lib/android/sdk/build-tools/37.0.0
+          key: android-sdk-37.0-${{ env.NDK }}
+      - run: |
+          sdkmanager 'platforms;android-37.0' 'build-tools;37.0.0' "ndk;$NDK"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/$NDK" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: |
+          sh scripts/android-init.sh
+          # Maven sometimes answers "Too Many Requests"
+          npm run tauri -- android build --debug --apk --target x86_64 --ci || { sleep 90; npm run tauri -- android build --debug --apk --target x86_64 --ci; }
+          cp "$(find src-tauri/gen/android/app/build/outputs/apk -name '*debug*.apk')" test.apk
+      - name: Let the emulator use the hardware
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: node qa/android_smoke.mjs test.apk screenshots || (adb logcat -d | grep -iE 'panic|fatal|F DEBUG|console' | tail -60; exit 1)
+      - uses: actions/upload-artifact@v7
+        if: '!cancelled()'
+        with:
+          name: screenshots-android
+          path: screenshots
+
+  fdroid:
+    if: github.event_name == 'push' || inputs.fdroid
+    needs: version
+    uses: ./.github/workflows/fdroid.yml
+
+  # The public APK is the one F-Droid's own build produces, signed with our key. F-Droid can then
+  # publish this exact file, and people can switch between F-Droid, GitHub and Google Play.
+  android-apk:
+    needs: fdroid
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: fdroid-*
+          path: builds
+      - name: Sign one build and prove that the signature fits the other
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          : "${KEYSTORE:?Android signing secrets are missing}"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          first=$(find builds/fdroid-first-* -name '*.apk')
+          second=$(find builds/fdroid-second-* -name '*.apk')
+          apk="out/laws-of-bangladesh-$(jq -r .version src-tauri/tauri.conf.json).apk"
+          mkdir out
+          umask 077
+          key="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$key"
+          "$tools/zipalign" -c -P 16 4 "$first"
+          "$tools/apksigner" sign --ks "$key" --ks-key-alias "$ALIAS" --ks-pass env:PASSWORD --key-pass env:PASSWORD \
+            --v1-signing-enabled false --v4-signing-enabled false --alignment-preserved true --out "$apk" "$first"
+          expected=$(sed -n 's/^AllowedAPKSigningKeys: //p' docs/fdroid/app.sayed.laws.yml)
+          "$tools/apksigner" verify --print-certs "$apk" | grep "certificate SHA-256 digest: $expected"
+          pip install -q apksigcopier==1.1.1
+          apksigcopier copy "$apk" "$second" reproduced.apk
+          "$tools/apksigner" verify reproduced.apk
+          cmp "$apk" reproduced.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-android-apk
+          path: out/*.apk
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push'
+    needs: [windows, linux, linux-test, macos, android, android-test, android-apk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          path: files
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd files
+          ls -l
+          [ "$(ls | wc -l)" = 12 ] # 2 Windows, 6 Linux, 2 macOS, 2 Android
+          # GitHub replaces spaces in file names, which would not match the checksum list.
+          for file in *' '*; do mv "$file" "${file// /-}"; done
+          sha256sum * > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" * -R "$GITHUB_REPOSITORY" --verify-tag --generate-notes --draft

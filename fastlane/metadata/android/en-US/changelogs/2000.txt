@@ -1,0 +1,4 @@
+First Android version.
+• Search and read the laws offline
+• Bangla and English menus, light and dark themes
+• Steps to connect an AI assistant (MCP) in Settings

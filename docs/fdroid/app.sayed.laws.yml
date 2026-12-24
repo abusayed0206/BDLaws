@@ -1,0 +1,59 @@
+AntiFeatures:
+  NonFreeAssets:
+    en-US: The app includes the BCC Purno font. Its licence allows use in apps, but
+      not changing the font or sharing it on its own.
+  NonFreeNet:
+    en-US: Optional buttons open a law in ChatGPT, Claude or Perplexity. The app works
+      fully without them.
+  TetheredNet:
+    en-US: The law database comes only from bdlit.sayed.app, and the address cannot
+      be changed in the app.
+Categories:
+  - Reading
+License: MIT
+AuthorName: Abu Sayed
+AuthorEmail: hello@sayed.app
+AuthorWebSite: https://sayed.app
+WebSite: https://laws.sayed.app
+SourceCode: https://github.com/lawsofbangladesh/apps
+IssueTracker: https://github.com/lawsofbangladesh/apps/issues
+
+AutoName: Laws of BD
+
+RepoType: git
+Repo: https://github.com/lawsofbangladesh/apps.git
+Binaries: 
+  https://github.com/lawsofbangladesh/apps/releases/download/v%v/laws-of-bangladesh-%v.apk
+
+Builds:
+  - versionName: 0.2.0
+    versionCode: 2000
+    commit: v0.2.0
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential npm rustup
+    output: 
+      src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+    prebuild:
+      - rustup toolchain install 1.99.1 --profile minimal --target 
+        aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+      - rustup default 1.99.1
+    build:
+      - export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+      - export NDK_HOME=$$NDK$$
+      - npm install --prefix "$HOME/node" --no-audit --no-fund node@26.13.1
+      - export PATH="$HOME/node/node_modules/.bin:$JAVA_HOME/bin:$HOME/.cargo/bin:$PATH"
+      - npm ci --no-audit --no-fund
+      - sh scripts/android-init.sh
+      - printf '#!/bin/sh\nexec gradlew-fdroid "$@"\n' > src-tauri/gen/android/gradlew
+      - npm run tauri -- android build --apk --target aarch64 armv7 --ci -- --locked
+    ndk: 29.0.14206865
+
+AllowedAPKSigningKeys: 4c2ed20f1ba1add6cb69f66ee308f9d9313c9cfca94ac0e5602327d6e20e0d4e
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9]+\.[0-9]+\.[0-9]+$
+UpdateCheckData: 
+  src-tauri/tauri.android.conf.json|"versionCode":\s*(\d+)|src-tauri/tauri.conf.json|"version":\s*"([^"]+)"
+CurrentVersion: 0.2.0
+CurrentVersionCode: 2000

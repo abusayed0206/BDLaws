@@ -1,121 +1,138 @@
-use serde::Serialize;
+use rusqlite::{Connection, OptionalExtension};
+use std::path::{Path, PathBuf};
 use tauri::{AppHandle, Emitter, Manager};
 
-#[derive(Clone, Serialize)]
-pub struct UpdateToast {
-    pub title: String,
-    pub message: String,
-    pub action: String, // "update_available" | "update_complete" | "up_to_date" | "error"
+pub const DB_URL: &str = "https://bdlit.sayed.app/laws.sqlite.gz";
+
+/// `meta` key holding the ETag of the file the local database came from.
+pub const ETAG_KEY: &str = "source_etag";
+
+const CHECK_INTERVAL_SECS: u64 = 24 * 60 * 60;
+
+pub fn read_meta(db_path: &Path, key: &str) -> Result<Option<String>, String> {
+    let conn = Connection::open(db_path).map_err(|e| format!("DB error: {}", e))?;
+    conn.query_row("SELECT value FROM meta WHERE key = ?1", [key], |row| {
+        row.get(0)
+    })
+    .optional()
+    .map_err(|e| format!("DB error: {}", e))
 }
 
-const CHECK_INTERVAL_SECS: u64 = 14 * 24 * 60 * 60; // 2 weeks
+fn write_meta(db_path: &Path, key: &str, value: &str) -> Result<(), String> {
+    let conn = Connection::open(db_path).map_err(|e| format!("DB error: {}", e))?;
+    conn.execute(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES (?1, ?2)",
+        [key, value],
+    )
+    .map_err(|e| format!("DB error: {}", e))?;
+    Ok(())
+}
 
-/// Check if an update is needed and notify via toast event.
-/// Called on app startup and can be triggered manually.
-#[tauri::command]
-pub async fn check_for_update(app: AppHandle, manual: bool) -> Result<(), String> {
-    // 1. Check when last update was
-    let app_data_dir = app
+pub fn header(response: &reqwest::Response, name: &str) -> Option<String> {
+    let value = response.headers().get(name)?.to_str().ok()?;
+    Some(value.to_string())
+}
+
+/// Databases from version 0.1 have no stored ETag, so they always count as outdated.
+fn is_outdated(local: Option<&str>, remote: Option<&str>) -> bool {
+    remote.is_none() || local != remote
+}
+
+fn db_path(app: &AppHandle) -> Result<PathBuf, String> {
+    let dir = app
         .path()
         .app_data_dir()
         .map_err(|e| format!("Path error: {}", e))?;
-    let db_path = app_data_dir.join("laws.sqlite");
+    Ok(dir.join("laws.sqlite"))
+}
 
-    if !db_path.exists() {
-        // No DB yet — first launch hasn't happened
-        return Ok(());
-    }
-
-    let conn = rusqlite::Connection::open(&db_path).map_err(|e| format!("DB error: {}", e))?;
-
-    let last_checked: Option<String> = conn
-        .query_row(
-            "SELECT value FROM meta WHERE key = 'last_checked_at'",
-            [],
-            |row| row.get(0),
-        )
-        .ok();
-
-    let last_checked_time = last_checked
-        .and_then(|s| s.parse::<u64>().ok())
-        .unwrap_or(0);
-    let now = std::time::SystemTime::now()
+fn now_secs() -> u64 {
+    std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()
-        .as_secs();
+        .as_secs()
+}
 
-    // 2. Check if enough time has passed
-    if !manual && (now - last_checked_time < CHECK_INTERVAL_SECS) {
+/// Ask the server whether its database differs from the local one.
+/// Returns the size of the new file in bytes, or None when up to date.
+// shortcut: the ETag changes with every upload, even if no law changed; compare a content hash once the tools repo publishes one
+async fn newer_database(db_path: &Path) -> Result<Option<u64>, String> {
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(30))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let response = client
+        .head(DB_URL)
+        .send()
+        .await
+        .and_then(|r| r.error_for_status())
+        .map_err(|e| format!("Could not check for updates: {}", e))?;
+
+    let remote = header(&response, "etag");
+    let size = header(&response, "content-length")
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(0);
+
+    let local = read_meta(db_path, ETAG_KEY)?;
+    write_meta(db_path, "last_checked_at", &now_secs().to_string())?;
+    Ok(is_outdated(local.as_deref(), remote.as_deref()).then_some(size))
+}
+
+/// Runs at startup, at most once a day. Shows a message only if there is a newer database.
+#[tauri::command]
+pub async fn check_for_update(app: AppHandle) -> Result<(), String> {
+    let db_path = db_path(&app)?;
+    if !db_path.exists() {
         return Ok(());
     }
 
-    // Update the last checked time
-    let _ = conn.execute(
-        "INSERT INTO meta (key, value) VALUES ('last_checked_at', ?1)
-         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
-        [now.to_string()],
-    );
-
-    // 3. Check remote for update availability
-    let client = reqwest::Client::builder()
-        .timeout(std::time::Duration::from_secs(120))
-        .build()
-        .map_err(|e| e.to_string())?;
-
-    let response = client
-        .head("https://bdlit.sayed.app/laws.sqlite.gz")
-        .send()
-        .await
-        .map_err(|e| format!("HEAD request failed: {}", e))?;
-
-    if !response.status().is_success() {
-        return Err(format!("Remote server error: {}", response.status()));
+    let last_checked = read_meta(&db_path, "last_checked_at")?
+        .and_then(|s| s.parse::<u64>().ok())
+        .unwrap_or(0);
+    if now_secs().saturating_sub(last_checked) < CHECK_INTERVAL_SECS {
+        return Ok(());
     }
 
-    let remote_size = response.content_length().unwrap_or(0);
-
-    // Compare with stored hash/size
-    let _stored_sha: Option<String> = conn
-        .query_row(
-            "SELECT value FROM meta WHERE key = 'source_sha256'",
-            [],
-            |row| row.get(0),
-        )
-        .ok();
-
-    // If we can't determine if there's an update, notify user
-    let _ = app.emit(
-        "update-toast",
-        UpdateToast {
-            title: "Database Update".into(),
-            message: if remote_size > 0 {
-                format!(
-                    "An updated database may be available ({} MB). Go to Settings to update.",
-                    remote_size / (1024 * 1024)
-                )
-            } else {
-                "Check Settings to update the law database.".into()
-            },
-            action: "update_available".into(),
-        },
-    );
-
+    if let Some(size) = newer_database(&db_path).await? {
+        let _ = app.emit("database-update", size / (1024 * 1024));
+    }
     Ok(())
 }
 
-/// Manually trigger an update (reuses download_laws logic).
-/// This just emits a toast telling the user to go to Settings.
+/// The button in Settings. Returns "up_to_date" or "updated".
 #[tauri::command]
-pub async fn notify_update_available(app: AppHandle) -> Result<(), String> {
-    let _ = app.emit(
-        "update-toast",
-        UpdateToast {
-            title: "Database Update Available".into(),
-            message:
-                "A newer version of the law database may be available. Go to Settings → Update to refresh."
-                    .into(),
-            action: "update_available".into(),
-        },
-    );
-    Ok(())
+pub async fn perform_update(app: AppHandle) -> Result<String, String> {
+    let db_path = db_path(&app)?;
+    if db_path.exists() && newer_database(&db_path).await?.is_none() {
+        return Ok("up_to_date".into());
+    }
+    crate::download::download_laws(app).await?;
+    Ok("updated".into())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_matching_etag_is_up_to_date() {
+        assert!(!is_outdated(Some("\"a\""), Some("\"a\"")));
+        assert!(is_outdated(Some("\"a\""), Some("\"b\"")));
+        assert!(is_outdated(None, Some("\"a\""))); // database from version 0.1
+        assert!(is_outdated(Some("\"a\""), None)); // server sent no ETag
+    }
+
+    #[test]
+    fn meta_values_are_stored_and_replaced() {
+        let path = std::env::temp_dir().join(format!("bdlaws-meta-{}.sqlite", std::process::id()));
+        Connection::open(&path)
+            .unwrap()
+            .execute_batch("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+            .unwrap();
+        assert_eq!(read_meta(&path, ETAG_KEY).unwrap(), None);
+        write_meta(&path, ETAG_KEY, "one").unwrap();
+        write_meta(&path, ETAG_KEY, "two").unwrap();
+        assert_eq!(read_meta(&path, ETAG_KEY).unwrap().as_deref(), Some("two"));
+        std::fs::remove_file(&path).unwrap();
+    }
 }

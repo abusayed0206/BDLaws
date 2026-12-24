@@ -1,15 +1,15 @@
 # Auto-detect text files, normalize to LF in repo, native EOL on checkout
 * text=auto
 
-# Windows scripts — force CRLF (Windows script hosts require it)
+# Windows scripts: force CRLF (Windows script hosts require it)
 *.bat  text eol=crlf
 *.cmd  text eol=crlf
 *.ps1  text eol=crlf
 
-# Shell scripts — force LF (shebangs require it)
+# Shell scripts: force LF (shebangs require it)
 *.sh   text eol=lf
 
-# Visual Studio / MSBuild project files — Windows tooling expects CRLF
+# Visual Studio / MSBuild project files: Windows tooling expects CRLF
 *.sln        text eol=crlf
 *.csproj     text eol=crlf
 *.vcxproj    text eol=crlf
@@ -17,7 +17,7 @@
 *.props      text eol=crlf
 *.filters    text eol=crlf
 
-# Source code — LF in repo, native on checkout
+# Source code: LF in repo, native on checkout
 *.rs    text
 *.toml  text
 *.ts    text
@@ -31,15 +31,15 @@
 *.yml   text
 *.yaml  text
 
-# Lockfiles — LF
+# Lockfiles: LF
 *.lock  text
 
-# Config files — LF
+# Config files: LF
 .editorconfig   text eol=lf
 .gitattributes  text eol=lf
 .gitignore      text
 
-# Binaries — never touch
+# Binaries: never touch
 *.png   binary
 *.jpg   binary
 *.jpeg  binary
