@@ -9,14 +9,16 @@ Search and read more than 1,600 laws of Bangladesh in Bangla and English, withou
 
 ## Get the app
 
+<a href="https://apps.microsoft.com/detail/9PN0C9GTFFCK"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="180" alt="Get it from Microsoft"></a>
+
 | Device | Download |
 |---|---|
-| Windows 10 and 11 | [Microsoft Store](https://apps.microsoft.com/detail/9PN0C9GTFFCK) |
-| Windows installer (`.exe`) | [GitHub releases](https://github.com/lawsofbangladesh/apps/releases/latest), from version 0.2 |
-| Android (`.apk`) | [GitHub releases](https://github.com/lawsofbangladesh/apps/releases/latest), from version 0.2 |
-| Linux (`.deb`, `.rpm`, `.AppImage`) and macOS (`.dmg`) | [GitHub releases](https://github.com/lawsofbangladesh/apps/releases/latest), from version 0.2 |
-| Google Play | Coming soon |
-| F-Droid | Coming soon |
+| <img src="docs/icons/windows.svg" width="18" alt=""> Windows 10 and 11 | [Microsoft Store](https://apps.microsoft.com/detail/9PN0C9GTFFCK), or the [installer (`.exe`)](https://github.com/lawsofbangladesh/apps/releases/latest) |
+| <img src="docs/icons/android.svg" width="18" alt=""> Android 7 and later | [APK](https://github.com/lawsofbangladesh/apps/releases/latest) |
+| <img src="docs/icons/linux.svg" width="18" alt=""> Linux | [`.deb`, `.rpm` or `.AppImage`](https://github.com/lawsofbangladesh/apps/releases/latest) |
+| <img src="docs/icons/apple.svg" width="18" alt=""> macOS | [`.dmg` for Apple Silicon or Intel](https://github.com/lawsofbangladesh/apps/releases/latest) |
+| <img src="docs/icons/google-play.svg" width="18" alt=""> Google Play | Coming soon |
+| <img src="docs/icons/f-droid.svg" width="18" alt=""> F-Droid | Coming soon |
 
 ## Features
 

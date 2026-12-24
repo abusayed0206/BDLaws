@@ -23,6 +23,6 @@ Rule: no full build or test run until every item under "App" and "Listings" is d
 
 ## Then
 - [x] 12. Full test on GitHub (run 51449657102), WSL, Windows and the phone, 23 December 2026
-- [ ] 13. New screenshots for the three stores and the Google Play feature graphic, from the finished app
+- [x] 13. Screenshots for the stores and the Google Play feature graphic, 24 December 2026
 - [x] 14. Repository moved to `lawsofbangladesh/apps` on 23 December 2026
 - [ ] 15. Submit to the stores, only when asked

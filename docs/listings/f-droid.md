@@ -19,7 +19,7 @@ Rules checked on 23 December 2026: [inclusion policy](https://f-droid.org/docs/I
 
 - [x] Licence file and `NOTICE.md`
 - [x] F-Droid workflow: both builds identical, and our signature fits them (run 51449657102, 23 December 2026). Without this, F-Droid signs with its own key, and that cannot be changed later.
-- [ ] Phone screenshots in `images/phoneScreenshots` for `en-US` and `bn`
+- [x] Phone screenshots in `images/phoneScreenshots` for `en-US` and `bn`
 - [x] Move the repository to `lawsofbangladesh/apps`
 - [ ] Release the tag, with the APK attached
 - [ ] In the merge request, replace `commit: v0.2.0` with the full commit hash, and use LF line endings

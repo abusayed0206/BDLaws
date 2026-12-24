@@ -55,12 +55,12 @@ pub async fn download_laws(app: AppHandle) -> Result<String, String> {
     // -----------------------------------------------------------------
     // 3. Perform the GET request
     // -----------------------------------------------------------------
-    // A new address each time: the CDN may still hold the previous database under the plain one.
-    let url = format!(
-        "{}?t={}",
-        crate::updater::DB_URL,
-        crate::updater::now_secs()
-    );
+    // The CDN keeps files for days. An address per version is always current and still cached.
+    let head = client.head(crate::updater::DB_URL).send().await.ok();
+    let version = head
+        .and_then(|response| crate::updater::header(&response, "etag"))
+        .unwrap_or_default();
+    let url = format!("{}?v={}", crate::updater::DB_URL, version.trim_matches('"'));
     let mut response = client.get(url).send().await.map_err(|e| {
         if e.is_timeout() {
             "Download timed out after 5 minutes".to_string()

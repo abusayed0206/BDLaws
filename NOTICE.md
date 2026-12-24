@@ -15,3 +15,7 @@ The texts come from the public [Bangladesh Legal Database](http://bdlaws.minlaw.
 | Ekush | Codepotro | SIL Open Font License 1.1 |
 | Bangla | see the font file | GNU General Public License |
 | BCC Purno Black | Bangladesh Computer Council | [Licence](https://purno.app/font): free for personal and commercial use, in apps and on websites. Changing or redistributing the font is not allowed. |
+
+## Icons in `docs/icons`
+
+Used only in the README. Windows, Android, Linux, Apple and Google Play: [Font Awesome Free](https://fontawesome.com/license/free) (CC BY 4.0). F-Droid: [Simple Icons](https://simpleicons.org). The logos are trademarks of their owners.
