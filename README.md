@@ -1,5 +1,7 @@
 # Laws of Bangladesh (বাংলাদেশের আইন)
 
+<a href="https://laws.sayed.app/app"><img src="docs/cover.png" alt="Laws of Bangladesh, বাংলাদেশের আইন"></a>
+
 Search and read more than 1,600 laws of Bangladesh in Bangla and English, without internet. Free, with no ads, no account and no tracking.
 
 - **Read online:** [laws.sayed.app](https://laws.sayed.app)
