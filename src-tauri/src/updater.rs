@@ -46,7 +46,7 @@ fn db_path(app: &AppHandle) -> Result<PathBuf, String> {
     Ok(dir.join("laws.sqlite"))
 }
 
-fn now_secs() -> u64 {
+pub fn now_secs() -> u64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap_or_default()

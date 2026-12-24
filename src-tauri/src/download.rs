@@ -55,19 +55,21 @@ pub async fn download_laws(app: AppHandle) -> Result<String, String> {
     // -----------------------------------------------------------------
     // 3. Perform the GET request
     // -----------------------------------------------------------------
-    let mut response = client
-        .get(crate::updater::DB_URL)
-        .send()
-        .await
-        .map_err(|e| {
-            if e.is_timeout() {
-                "Download timed out after 5 minutes".to_string()
-            } else if e.is_connect() {
-                format!("Failed to connect to server: {}", e)
-            } else {
-                format!("Network error during download: {}", e)
-            }
-        })?;
+    // A new address each time: the CDN may still hold the previous database under the plain one.
+    let url = format!(
+        "{}?t={}",
+        crate::updater::DB_URL,
+        crate::updater::now_secs()
+    );
+    let mut response = client.get(url).send().await.map_err(|e| {
+        if e.is_timeout() {
+            "Download timed out after 5 minutes".to_string()
+        } else if e.is_connect() {
+            format!("Failed to connect to server: {}", e)
+        } else {
+            format!("Network error during download: {}", e)
+        }
+    })?;
 
     // -----------------------------------------------------------------
     // 4. Check for HTTP-level errors
